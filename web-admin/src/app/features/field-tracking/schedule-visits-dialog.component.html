@@ -1,0 +1,89 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6">
+    <h2 class="text-xl font-semibold mb-4 text-slate-900">Programar Visitas</h2>
+
+    <form [formGroup]="form" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Proyecto (opcional)</label>
+        <select formControlName="visitProjectId"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">Sin proyecto</option>
+          @for (p of projects(); track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div formArrayName="visits" class="space-y-3">
+        @for (row of visitsArray.controls; track row; let i = $index) {
+          <div [formGroupName]="i" class="border border-slate-200 rounded-lg p-4 relative bg-slate-50">
+            <button type="button" (click)="removeRow(i)"
+              [disabled]="visitsArray.length === 1"
+              class="absolute top-3 right-3 text-slate-400 hover:text-red-600 disabled:opacity-30 text-lg leading-none"
+              title="Quitar">
+              ✕
+            </button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pr-6">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Asesor *</label>
+                <select formControlName="fieldAgentId"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="" disabled>Selecciona un asesor</option>
+                  @for (a of agents(); track a.id) {
+                    <option [value]="a.id">{{ a.name }}</option>
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Cliente *</label>
+                <select formControlName="customerId"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="" disabled>Selecciona un cliente</option>
+                  @for (c of customers(); track c.id) {
+                    <option [value]="c.id">{{ c.name }}</option>
+                  }
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Inicio programado</label>
+                <input formControlName="scheduledStart" type="datetime-local"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Fin programado</label>
+                <input formControlName="scheduledEnd" type="datetime-local"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-slate-700 mb-1">Notas</label>
+                <input formControlName="notes" type="text"
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <button type="button" (click)="addRow()"
+        class="flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm font-medium">
+        <span class="text-lg leading-none">+</span> Agregar otra visita
+      </button>
+
+      <div class="flex justify-end gap-3 pt-2 border-t border-slate-200">
+        <button type="button" (click)="cancel()"
+          class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 transition">
+          Cancelar
+        </button>
+        <button type="button" (click)="save()" [disabled]="form.invalid || saving()"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+          {{ saving() ? 'Guardando...' : 'Programar ' + visitsArray.length + ' visita(s)' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

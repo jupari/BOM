@@ -1,0 +1,197 @@
+<div class="max-w-5xl mx-auto">
+  <!-- Header -->
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Categorías de Gastos</h1>
+      <p class="text-slate-600 mt-2">Gestiona las categorías disponibles para clasificar gastos</p>
+    </div>
+    <button
+      (click)="startAdd()"
+      [disabled]="adding()"
+      class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors"
+    >
+      <span class="text-lg leading-none">+</span>
+      Nueva categoría
+    </button>
+  </div>
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="flex flex-col items-center justify-center py-16">
+        <div class="animate-spin text-4xl">⟳</div>
+        <p class="mt-4 text-slate-600">Cargando categorías...</p>
+      </div>
+    }
+
+    @if (!loading()) {
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-slate-100 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Código</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Nombre visible</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Ícono</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Activa</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <!-- Nueva fila de creación -->
+            @if (adding()) {
+              <tr class="border-b border-slate-200 bg-green-50">
+                <td class="px-6 py-3">
+                  <div>
+                    <input
+                      type="text"
+                      [formControl]="$any(newForm.get('name'))"
+                      placeholder="CODIGO_MAYUSCULAS"
+                      class="w-40 px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-green-500 uppercase"
+                      (input)="$any($event.target).value = $any($event.target).value.toUpperCase()"
+                    />
+                    @if (newForm.get('name')?.invalid && newForm.get('name')?.touched) {
+                      <p class="text-xs text-red-600 mt-1">Solo letras mayúsculas, números y guión bajo</p>
+                    }
+                  </div>
+                </td>
+                <td class="px-6 py-3">
+                  <input
+                    type="text"
+                    [formControl]="$any(newForm.get('label'))"
+                    placeholder="Nombre para mostrar"
+                    class="w-40 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  />
+                </td>
+                <td class="px-6 py-3">
+                  <select
+                    [formControl]="$any(newForm.get('icon'))"
+                    class="w-48 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  >
+                    @for (icon of materialIcons; track icon) {
+                      <option [value]="icon">{{ icon }}</option>
+                    }
+                  </select>
+                </td>
+                <td class="px-6 py-3 text-center">
+                  <span class="text-xs text-slate-500">—</span>
+                </td>
+                <td class="px-6 py-3 text-center space-x-2">
+                  <button
+                    (click)="saveNew()"
+                    [disabled]="newForm.invalid"
+                    class="text-green-600 hover:text-green-800 font-medium text-sm disabled:text-slate-400 disabled:cursor-not-allowed"
+                    title="Guardar"
+                  >✓</button>
+                  <button
+                    (click)="cancelAdd()"
+                    class="text-slate-600 hover:text-slate-800 font-medium text-sm"
+                    title="Cancelar"
+                  >✕</button>
+                </td>
+              </tr>
+            }
+
+            @for (cat of categories(); track cat.id) {
+              <tr
+                class="border-b border-slate-200 hover:bg-slate-50 transition"
+                [class.bg-blue-50]="editing() === cat.id"
+                [class.opacity-50]="!cat.isActive && editing() !== cat.id"
+              >
+                <!-- Código (inmutable) -->
+                <td class="px-6 py-4 text-sm font-mono font-semibold text-slate-700">
+                  {{ cat.name }}
+                </td>
+
+                <!-- Nombre visible -->
+                <td class="px-6 py-4">
+                  @if (editing() !== cat.id) {
+                    <span class="text-sm text-slate-900">{{ cat.label }}</span>
+                  } @else {
+                    <input
+                      type="text"
+                      [formControl]="$any(editForms[cat.id].get('label'))"
+                      class="w-40 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  }
+                </td>
+
+                <!-- Ícono -->
+                <td class="px-6 py-4">
+                  @if (editing() !== cat.id) {
+                    <span class="text-sm text-slate-600 font-mono">{{ cat.icon }}</span>
+                  } @else {
+                    <select
+                      [formControl]="$any(editForms[cat.id].get('icon'))"
+                      class="w-48 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      @for (icon of materialIcons; track icon) {
+                        <option [value]="icon">{{ icon }}</option>
+                      }
+                    </select>
+                  }
+                </td>
+
+                <!-- Activa -->
+                <td class="px-6 py-4 text-center">
+                  @if (editing() !== cat.id) {
+                    @if (cat.isActive) {
+                      <span class="inline-block bg-green-100 text-green-700 text-xs font-medium px-2 py-0.5 rounded-full">Activa</span>
+                    } @else {
+                      <span class="inline-block bg-slate-100 text-slate-500 text-xs font-medium px-2 py-0.5 rounded-full">Inactiva</span>
+                    }
+                  } @else {
+                    <label class="flex items-center justify-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        [formControl]="$any(editForms[cat.id].get('isActive'))"
+                        class="w-4 h-4 accent-blue-600"
+                      />
+                      <span class="text-sm text-slate-600">Activa</span>
+                    </label>
+                  }
+                </td>
+
+                <!-- Acciones -->
+                <td class="px-6 py-4 text-center space-x-2">
+                  @if (editing() !== cat.id) {
+                    <button
+                      (click)="startEdit(cat)"
+                      class="text-blue-600 hover:text-blue-800 text-sm"
+                      title="Editar"
+                    >✏️</button>
+                    <button
+                      (click)="deleteCategory(cat)"
+                      class="text-red-600 hover:text-red-800 text-sm"
+                      title="Eliminar"
+                    >🗑️</button>
+                  } @else {
+                    <button
+                      (click)="saveEdit(cat)"
+                      [disabled]="editForms[cat.id].invalid"
+                      class="text-green-600 hover:text-green-800 font-medium text-sm disabled:text-slate-400 disabled:cursor-not-allowed"
+                      title="Guardar"
+                    >✓</button>
+                    <button
+                      (click)="cancelEdit(cat.id)"
+                      class="text-slate-600 hover:text-slate-800 font-medium text-sm"
+                      title="Cancelar"
+                    >✕</button>
+                  }
+                </td>
+              </tr>
+            }
+
+            @if (!adding() && categories().length === 0) {
+              <tr>
+                <td colspan="5" class="px-6 py-12 text-center text-slate-400 text-sm">
+                  No hay categorías creadas. Usa el botón "Nueva categoría" para agregar una.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

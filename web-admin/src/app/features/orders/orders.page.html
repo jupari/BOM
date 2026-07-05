@@ -1,0 +1,184 @@
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Pedidos</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Gestión de pedidos de campo</p>
+    </div>
+    <button (click)="loadOrders()"
+      class="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition font-medium text-sm shadow-sm">
+      <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">refresh</mat-icon>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- Status filter pills -->
+  <div class="flex items-center gap-2 flex-wrap">
+    @for (opt of statusOptions; track opt.value) {
+      <button
+        (click)="selectedStatus.set(opt.value)"
+        [class]="selectedStatus() === opt.value
+          ? 'px-3 py-1.5 rounded-full text-sm font-medium bg-blue-600 text-white'
+          : 'px-3 py-1.5 rounded-full text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'">
+        {{ opt.label }}
+      </button>
+    }
+    <span class="text-sm text-gray-400 ml-2">{{ filteredOrders().length }} pedidos</span>
+  </div>
+
+  <!-- Date range filter -->
+  <div class="flex items-center gap-2 flex-wrap bg-white border border-gray-200 rounded-lg px-3 py-2 w-fit">
+    <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-gray-400">date_range</mat-icon>
+    <label class="text-sm text-gray-500">Desde</label>
+    <input type="date" [value]="fromDate()" (change)="fromDate.set($any($event.target).value); loadOrders()"
+      class="border border-gray-200 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <label class="text-sm text-gray-500">Hasta</label>
+    <input type="date" [value]="toDate()" (change)="toDate.set($any($event.target).value); loadOrders()"
+      class="border border-gray-200 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    @if (fromDate() || toDate()) {
+      <button (click)="clearDateFilter()" class="text-xs text-blue-600 hover:underline ml-1">Limpiar</button>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Table -->
+    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      @if (loadingSignal()) {
+        <div class="flex justify-center py-12"><mat-spinner diameter="36"></mat-spinner></div>
+      } @else if (filteredOrders().length === 0) {
+        <div class="flex flex-col items-center py-16 text-gray-400">
+          <mat-icon class="!text-5xl mb-2">shopping_bag</mat-icon>
+          <p class="text-sm">No hay pedidos</p>
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Cliente</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Agente</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Ítems</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Total</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Estado</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Fecha</th>
+                <th class="px-4 py-3"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              @for (row of filteredOrders(); track row.id) {
+                <tr
+                  class="hover:bg-slate-50 transition-colors cursor-pointer"
+                  [class.bg-blue-50]="selectedOrder()?.id === row.id"
+                  (click)="selectOrder(row)">
+                  <td class="px-4 py-3 font-medium text-gray-900">{{ row.customerName }}</td>
+                  <td class="px-4 py-3 text-gray-600">{{ row.fieldAgentName }}</td>
+                  <td class="px-4 py-3 text-gray-600">{{ row.items.length }}</td>
+                  <td class="px-4 py-3 font-semibold text-gray-900">{{ row.total | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+                  <td class="px-4 py-3">
+                    <span [class]="statusBadgeClass(row.status)">{{ statusLabel(row.status) }}</span>
+                  </td>
+                  <td class="px-4 py-3 text-gray-500 tabular-nums">{{ row.createdAt | date:'dd/MM HH:mm' }}</td>
+                  <td class="px-4 py-3">
+                    <button (click)="selectOrder(row); $event.stopPropagation()"
+                      class="text-gray-400 hover:text-blue-600 transition-colors">
+                      <mat-icon class="!text-[18px]">chevron_right</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <!-- Detail panel -->
+    @if (selectedOrder(); as order) {
+      <div class="lg:col-span-1 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <!-- Panel header -->
+        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
+          <div>
+            <p class="font-semibold text-gray-900 text-sm">Detalle del pedido</p>
+            <p class="text-xs text-gray-500">{{ order.customerName }}</p>
+          </div>
+          <button (click)="closeDetail()" class="text-gray-400 hover:text-gray-600">
+            <mat-icon class="!text-[20px]">close</mat-icon>
+          </button>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <!-- Status actions -->
+          @if (nextStatuses(order.status).length > 0) {
+            <div class="flex gap-2 flex-wrap">
+              @for (action of nextStatuses(order.status); track action.value) {
+                <button
+                  (click)="updateStatus(order, action.value)"
+                  [class]="action.value === 'Cancelled'
+                    ? 'px-3 py-1.5 text-sm font-medium rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition'
+                    : 'px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition'">
+                  {{ action.label }}
+                </button>
+              }
+            </div>
+          }
+
+          <!-- Products -->
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Productos</p>
+            <div class="space-y-0">
+              @for (item of order.items; track item.id) {
+                <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
+                  <div>
+                    <p class="text-sm font-medium text-gray-800">{{ item.productName }}</p>
+                    <p class="text-xs text-gray-400">{{ item.sku }} × {{ item.quantity }}</p>
+                  </div>
+                  <p class="text-sm font-semibold text-gray-900">{{ item.subtotal | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+                </div>
+              }
+            </div>
+            <div class="flex justify-between pt-3 font-bold text-gray-900">
+              <span>Total</span>
+              <span>{{ order.total | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+            </div>
+          </div>
+
+          @if (order.notes) {
+            <div class="bg-gray-50 rounded-lg p-3">
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Notas</p>
+              <p class="text-sm text-gray-700">{{ order.notes }}</p>
+            </div>
+          }
+
+          <!-- Evidence -->
+          @if (order.visitId) {
+            <div>
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Evidencias</p>
+              @if (loadingEvidence()) {
+                <div class="flex justify-center py-4"><mat-spinner diameter="24"></mat-spinner></div>
+              } @else if (evidenceSignal().length > 0) {
+                <div class="grid grid-cols-2 gap-2">
+                  @for (ev of evidenceSignal(); track ev.id) {
+                    <a [href]="ev.fileUrl" target="_blank"
+                       class="block rounded-lg overflow-hidden border border-gray-200 hover:border-blue-400 transition-colors">
+                      <img [src]="ev.fileUrl" [alt]="ev.description || 'Evidencia'"
+                           class="w-full h-20 object-cover"
+                           onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📄</text></svg>'">
+                      @if (ev.description) {
+                        <p class="text-xs text-gray-500 px-1.5 py-1 truncate">{{ ev.description }}</p>
+                      }
+                    </a>
+                  }
+                </div>
+              } @else {
+                <p class="text-sm text-gray-400 italic">Sin evidencias</p>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+</div>

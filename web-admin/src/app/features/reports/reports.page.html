@@ -1,0 +1,205 @@
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-slate-900">Generador de Reportes</h1>
+    <p class="text-slate-600 mt-2">Crea y descarga reportes mensuales</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Generator Card -->
+    <div class="lg:col-span-1 bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-bold text-slate-900 mb-6">Parámetros del Reporte</h2>
+
+      <form [formGroup]="reportForm" class="space-y-4">
+        <!-- Month -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Mes</label>
+          <select
+            formControlName="month"
+            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            <option value="">Selecciona mes...</option>
+            @for (month of months; track month.value) {
+              <option [value]="month.value">{{ month.label }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Year -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Año</label>
+          <select
+            formControlName="year"
+            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            <option value="">Selecciona año...</option>
+            @for (year of years; track year) {
+              <option [value]="year">{{ year }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Employee -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Empleado (Opcional)</label>
+          <select
+            formControlName="employeeId"
+            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            <option value="">Todos los empleados</option>
+            @for (emp of employees(); track emp.id) {
+              <option [value]="emp.id">{{ emp.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Format -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Formato</label>
+          <select
+            formControlName="format"
+            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            <option value="EXCEL">Excel (.xlsx)</option>
+            <option value="PDF">PDF</option>
+          </select>
+        </div>
+
+        <!-- Generate Button -->
+        <button
+          type="button"
+          (click)="generateReport()"
+          [disabled]="reportForm.invalid || generating()"
+          class="w-full px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-slate-400 disabled:cursor-not-allowed transition mt-6 flex items-center justify-center gap-2"
+        >
+          @if (generating()) {
+            <span class="animate-spin">⟳</span>
+            Generando...
+          } @else {
+            <span>📥</span>
+            Generar Reporte
+          }
+        </button>
+      </form>
+    </div>
+
+    <!-- Preview Card -->
+    <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-bold text-slate-900 mb-6">Vista Previa</h2>
+
+      @if (loading()) {
+        <div class="flex flex-col items-center justify-center py-12">
+          <div class="animate-spin text-4xl">⟳</div>
+          <p class="mt-4 text-slate-600">Cargando preview...</p>
+        </div>
+      }
+
+      @if (!loading() && preview()) {
+        <div class="space-y-6">
+          <!-- Summary -->
+          <div class="bg-slate-50 rounded p-4 space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium text-slate-600">Período:</span>
+              <span class="text-sm font-semibold text-slate-900">{{ preview()!.month }} / {{ preview()!.year }}</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium text-slate-600">Empleado:</span>
+              <span class="text-sm font-semibold text-slate-900">{{ preview()!.employeeName || 'Todos' }}</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium text-slate-600">Total:</span>
+              <span class="text-lg font-bold text-blue-600">{{ preview()!.totalAmount | currencyFormat: preview()!.currency }}</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium text-slate-600">Gastos:</span>
+              <span class="text-sm font-semibold text-slate-900">{{ preview()!.expenseCount }} registros</span>
+            </div>
+          </div>
+
+          <!-- Categories Table -->
+          @if (preview()!.categories.length > 0) {
+            <div>
+              <h3 class="text-sm font-semibold text-slate-700 mb-3">Por Categoría</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-100 border-b border-slate-200">
+                    <tr>
+                      <th class="px-4 py-2 text-left text-slate-700 font-semibold">Categoría</th>
+                      <th class="px-4 py-2 text-right text-slate-700 font-semibold">Monto</th>
+                      <th class="px-4 py-2 text-center text-slate-700 font-semibold"># Gastos</th>
+                      <th class="px-4 py-2 text-right text-slate-700 font-semibold">%</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    @for (cat of preview()!.categories; track cat.category) {
+                      <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-2 text-slate-900">{{ (cat.category | categoryLabel).label }}</td>
+                        <td class="px-4 py-2 text-right text-slate-900 font-medium">{{ cat.amount | currencyFormat: cat.currency }}</td>
+                        <td class="px-4 py-2 text-center text-slate-900">{{ cat.expenseCount }}</td>
+                        <td class="px-4 py-2 text-right text-slate-900 font-medium">{{ cat.percentage }}%</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (!loading() && !preview()) {
+        <div class="flex flex-col items-center justify-center py-12 text-center">
+          <div class="text-5xl mb-4">📄</div>
+          <p class="text-slate-600">Selecciona parámetros para ver preview</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- History Card -->
+  @if (generatedReports().length > 0) {
+    <div class="mt-8 bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-bold text-slate-900 mb-6">Reportes Generados en Esta Sesión</h2>
+
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-slate-100 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Generado</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Período</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Empleado</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Formato</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Archivo</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (report of generatedReports(); track report.id) {
+              <tr class="border-b border-slate-200 hover:bg-slate-50 transition">
+                <td class="px-6 py-4 text-sm text-slate-700">{{ report.generatedAt | date: 'short' }}</td>
+                <td class="px-6 py-4 text-sm text-slate-900 font-medium">{{ report.month }} / {{ report.year }}</td>
+                <td class="px-6 py-4 text-sm text-slate-700">{{ report.employeeName || 'Todos' }}</td>
+                <td class="px-6 py-4 text-center">
+                  @if (report.format === 'EXCEL') {
+                    <span class="px-3 py-1 bg-green-100 text-green-700 rounded text-xs font-medium">EXCEL</span>
+                  } @else {
+                    <span class="px-3 py-1 bg-red-100 text-red-700 rounded text-xs font-medium">PDF</span>
+                  }
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-700 truncate">{{ report.fileName }}</td>
+                <td class="px-6 py-4 text-center">
+                  <button
+                    (click)="downloadReport(report)"
+                    class="text-blue-600 hover:text-blue-800 font-medium text-sm"
+                  >
+                    📥
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

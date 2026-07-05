@@ -1,0 +1,159 @@
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="mb-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Clientes</h1>
+      <p class="text-slate-600 mt-1">{{ totalCount() }} clientes registrados</p>
+    </div>
+    <button
+      (click)="openCreate()"
+      class="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-medium"
+    >
+      <span>+</span> Nuevo Cliente
+    </button>
+  </div>
+
+  <!-- Modal Form -->
+  @if (showForm()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+      <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
+        <h2 class="text-xl font-semibold mb-4">
+          {{ editing() ? 'Editar Cliente' : 'Nuevo Cliente' }}
+        </h2>
+        <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nombre *</label>
+            <input formControlName="name" type="text"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Razón social o nombre">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">NIT / Documento</label>
+              <input formControlName="documentNumber" type="text"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Teléfono</label>
+              <input formControlName="phone" type="text"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Dirección</label>
+            <input formControlName="address" type="text"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Email de contacto</label>
+              <input formControlName="contactEmail" type="email"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Zona</label>
+              <input formControlName="zone" type="text"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Ej: Norte, Sur, Centro">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Vendedor / Asesor asignado</label>
+            <select formControlName="assignedAgentId"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Sin asignar</option>
+              @for (agent of fieldAgents(); track agent.id) {
+                <option [value]="agent.id">{{ agent.name }}</option>
+              }
+            </select>
+          </div>
+          @if (editing()) {
+            <div class="flex items-center gap-2">
+              <input type="checkbox" formControlName="isActive" id="isActive" class="h-4 w-4">
+              <label for="isActive" class="text-sm text-slate-700">Cliente activo</label>
+            </div>
+          }
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" (click)="closeForm()"
+              class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 transition">
+              Cancelar
+            </button>
+            <button type="submit" [disabled]="form.invalid"
+              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              {{ editing() ? 'Guardar cambios' : 'Crear cliente' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Table -->
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    @if (loading()) {
+      <div class="flex items-center justify-center py-16">
+        <p class="text-slate-600">Cargando clientes...</p>
+      </div>
+    } @else if (customers().length === 0) {
+      <div class="flex flex-col items-center justify-center py-16 text-slate-500">
+        <p class="text-lg">No hay clientes registrados</p>
+        <button (click)="openCreate()" class="mt-4 text-blue-600 hover:underline">Crear el primero</button>
+      </div>
+    } @else {
+      <table class="w-full">
+        <thead class="bg-slate-100 border-b border-slate-200">
+          <tr>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Nombre</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Documento</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Teléfono</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Zona</th>
+            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Agente</th>
+            <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Estado</th>
+            <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (customer of customers(); track customer.id) {
+            <tr class="border-b border-slate-200 hover:bg-slate-50 transition">
+              <td class="px-6 py-4 font-medium text-slate-900">{{ customer.name }}</td>
+              <td class="px-6 py-4 text-sm text-slate-600">{{ customer.documentNumber || '-' }}</td>
+              <td class="px-6 py-4 text-sm text-slate-600">{{ customer.phone || '-' }}</td>
+              <td class="px-6 py-4 text-sm text-slate-600">{{ customer.zone || '-' }}</td>
+              <td class="px-6 py-4 text-sm text-slate-600">{{ customer.assignedAgentName || '-' }}</td>
+              <td class="px-6 py-4 text-center">
+                <span [class]="customer.isActive
+                  ? 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800'
+                  : 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600'">
+                  {{ customer.isActive ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-center space-x-2">
+                <button (click)="openEdit(customer)"
+                  class="text-blue-600 hover:text-blue-800 text-sm font-medium" title="Editar">✏️</button>
+                <button (click)="deleteCustomer(customer)"
+                  class="text-red-600 hover:text-red-800 text-sm font-medium" title="Eliminar">🗑️</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      @if (totalPages > 1) {
+        <div class="flex items-center justify-between px-6 py-3 border-t border-slate-200">
+          <span class="text-sm text-slate-600">Página {{ page() }} de {{ totalPages }}</span>
+          <div class="flex gap-2">
+            <button (click)="changePage(-1)" [disabled]="page() === 1"
+              class="px-3 py-1 border border-slate-300 rounded text-sm hover:bg-slate-50 disabled:opacity-40">
+              ← Anterior
+            </button>
+            <button (click)="changePage(1)" [disabled]="page() >= totalPages"
+              class="px-3 py-1 border border-slate-300 rounded text-sm hover:bg-slate-50 disabled:opacity-40">
+              Siguiente →
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>

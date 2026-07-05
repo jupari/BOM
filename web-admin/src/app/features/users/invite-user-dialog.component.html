@@ -1,0 +1,49 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+    <h2 class="text-xl font-semibold mb-4 text-slate-900">Invitar Nuevo Usuario</h2>
+
+    <form [formGroup]="inviteForm" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Nombre Completo *</label>
+        <input formControlName="name" type="text" placeholder="Juan Pérez"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        @if (inviteForm.get('name')?.hasError('required') && inviteForm.get('name')?.touched) {
+          <p class="text-xs text-red-600 mt-1">El nombre es requerido</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Email *</label>
+        <input formControlName="email" type="email" placeholder="juan@empresa.com"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        @if (inviteForm.get('email')?.hasError('required') && inviteForm.get('email')?.touched) {
+          <p class="text-xs text-red-600 mt-1">El email es requerido</p>
+        } @else if (inviteForm.get('email')?.hasError('email') && inviteForm.get('email')?.touched) {
+          <p class="text-xs text-red-600 mt-1">El email no es válido</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Rol *</label>
+        <select formControlName="role"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="Employee">Empleado</option>
+          <option value="Approver">Aprobador</option>
+          <option value="Admin">Administrador</option>
+          <option value="FieldAgent">Vendedor / Asesor</option>
+        </select>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2 border-t border-slate-200">
+        <button type="button" (click)="cancel()"
+          class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 transition">
+          Cancelar
+        </button>
+        <button type="button" (click)="invite()" [disabled]="inviteForm.invalid || saving()"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+          {{ saving() ? 'Enviando...' : 'Enviar Invitación' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

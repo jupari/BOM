@@ -1,0 +1,124 @@
+.users-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    div {
+      h1 {
+        margin: 0 0 8px 0;
+        font-size: 32px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: #6b7280;
+        font-size: 16px;
+      }
+    }
+
+    button {
+      text-transform: none;
+      font-weight: 500;
+
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+
+      button {
+        align-self: stretch;
+      }
+    }
+  }
+
+  .table-card {
+    border-radius: 12px;
+    overflow: hidden;
+
+    .loading-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      gap: 16px;
+      color: #6b7280;
+
+      p {
+        margin: 0;
+      }
+    }
+
+    .table-container {
+      overflow-x: auto;
+
+      .users-table {
+        width: 100%;
+        border-collapse: collapse;
+
+        th {
+          padding: 12px 16px;
+          background-color: #f9fafb;
+          color: #6b7280;
+          font-weight: 600;
+          font-size: 12px;
+          text-transform: uppercase;
+          text-align: left;
+          border-bottom: 1px solid #e5e7eb;
+          position: sticky;
+          top: 0;
+          z-index: 10;
+
+          &[align="center"] {
+            text-align: center;
+          }
+        }
+
+        td {
+          padding: 12px 16px;
+          border-bottom: 1px solid #f3f4f6;
+          color: #1f2937;
+          font-size: 14px;
+
+          &[align="center"] {
+            text-align: center;
+          }
+
+          .role-select {
+            width: 150px;
+            font-size: 13px;
+          }
+        }
+
+        tbody tr {
+          transition: opacity 0.2s;
+
+          &:hover {
+            background-color: #f9fafb;
+          }
+
+          &.inactive {
+            opacity: 0.6;
+          }
+        }
+      }
+    }
+
+    mat-paginator {
+      border-top: 1px solid #e5e7eb;
+    }
+  }
+}

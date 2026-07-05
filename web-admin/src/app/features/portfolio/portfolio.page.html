@@ -1,0 +1,145 @@
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Cartera</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Seguimiento de facturas y cobros</p>
+    </div>
+    <button (click)="activeTab() === 'invoices' ? loadInvoices() : loadPayments()"
+      class="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition font-medium text-sm shadow-sm">
+      <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">refresh</mat-icon>
+      Actualizar
+    </button>
+  </div>
+
+  <!-- KPI cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-blue-50 border border-blue-100 rounded-xl p-5">
+      <p class="text-sm text-gray-500 mb-1">Saldo pendiente total</p>
+      <p class="text-3xl font-bold text-blue-700">{{ pendingBalance() | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+    </div>
+    <div class="bg-red-50 border border-red-100 rounded-xl p-5">
+      <p class="text-sm text-gray-500 mb-1">Facturas vencidas</p>
+      <p class="text-3xl font-bold text-red-600">{{ overdueCount() }}</p>
+    </div>
+    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+      <p class="text-sm text-gray-500 mb-1">Total facturas</p>
+      <p class="text-3xl font-bold text-gray-900">{{ totalCount() }}</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex gap-1 border-b border-gray-200">
+    <button
+      class="px-5 py-2.5 font-medium text-sm transition-colors border-b-2 -mb-px"
+      [class.border-blue-600]="activeTab() === 'invoices'"
+      [class.text-blue-600]="activeTab() === 'invoices'"
+      [class.border-transparent]="activeTab() !== 'invoices'"
+      [class.text-gray-500]="activeTab() !== 'invoices'"
+      (click)="switchTab('invoices')">Facturas</button>
+    <button
+      class="px-5 py-2.5 font-medium text-sm transition-colors border-b-2 -mb-px"
+      [class.border-blue-600]="activeTab() === 'payments'"
+      [class.text-blue-600]="activeTab() === 'payments'"
+      [class.border-transparent]="activeTab() !== 'payments'"
+      [class.text-gray-500]="activeTab() !== 'payments'"
+      (click)="switchTab('payments')">Abonos</button>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-12"><mat-spinner diameter="36"></mat-spinner></div>
+  }
+
+  <!-- Invoices -->
+  @if (!loading() && activeTab() === 'invoices') {
+    <!-- Status filter pills -->
+    <div class="flex items-center gap-2 flex-wrap">
+      @for (opt of statusOptions; track opt.value) {
+        <button
+          (click)="statusFilter.set(opt.value); loadInvoices()"
+          [class]="statusFilter() === opt.value
+            ? 'px-3 py-1.5 rounded-full text-sm font-medium bg-blue-600 text-white'
+            : 'px-3 py-1.5 rounded-full text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'">
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      @if (invoices().length === 0) {
+        <p class="text-center text-gray-400 py-12 text-sm">No hay facturas para mostrar</p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Factura</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Cliente</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Valor</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Saldo</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Estado</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Vence</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              @for (row of invoices(); track row.id) {
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="px-4 py-3 font-mono text-xs text-gray-600">{{ row.invoiceNumber }}</td>
+                  <td class="px-4 py-3 font-medium text-gray-900">{{ row.customerName }}</td>
+                  <td class="px-4 py-3 text-gray-600 tabular-nums">{{ row.amount | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+                  <td class="px-4 py-3 font-semibold text-gray-900 tabular-nums">{{ row.balance | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+                  <td class="px-4 py-3">
+                    <span [class]="invoiceStatusBadge(row.status)">{{ statusLabel(row.status) }}</span>
+                  </td>
+                  <td class="px-4 py-3 tabular-nums" [class.text-red-600]="row.status === 'Overdue'" [class.text-gray-500]="row.status !== 'Overdue'">
+                    {{ row.dueAt | date:'dd/MM/yyyy' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Payments -->
+  @if (!loading() && activeTab() === 'payments') {
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      @if (payments().length === 0) {
+        <p class="text-center text-gray-400 py-12 text-sm">No hay abonos registrados</p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Factura</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Cliente</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Monto</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Método</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Agente</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Fecha</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              @for (row of payments(); track row.id) {
+                <tr class="hover:bg-slate-50 transition-colors">
+                  <td class="px-4 py-3 font-mono text-xs text-gray-600">{{ row.invoiceNumber }}</td>
+                  <td class="px-4 py-3 font-medium text-gray-900">{{ row.customerName }}</td>
+                  <td class="px-4 py-3 font-semibold text-green-700 tabular-nums">{{ row.amount | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+                  <td class="px-4 py-3">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">{{ methodLabel(row.method) }}</span>
+                  </td>
+                  <td class="px-4 py-3 text-gray-600">{{ row.fieldAgentName }}</td>
+                  <td class="px-4 py-3 text-gray-500 tabular-nums">{{ row.paidAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+</div>

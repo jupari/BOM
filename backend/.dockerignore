@@ -1,0 +1,55 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDEs
+.vscode
+.vs
+.vsconfig
+*.swp
+*.swo
+*~
+.idea
+*.iml
+
+# Build outputs
+bin/
+obj/
+dist/
+build/
+*.o
+*.a
+*.so
+
+# Package managers
+node_modules/
+package-lock.json
+yarn.lock
+
+# Logs
+logs/
+*.log
+*.logs
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests
+coverage/
+.nyc_output/
+
+# Misc
+.dockerignore
+Dockerfile
+docker-compose.yml
+docker-compose.*.yml
+.github/
+README.md
+LICENSE

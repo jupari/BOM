@@ -1,0 +1,467 @@
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Administración de Reportes</h1>
+      <p class="text-slate-600 mt-2">Crea, edita y gestiona reportes de gastos asignados a empleados</p>
+    </div>
+    <button
+      (click)="openCreateForm()"
+      [disabled]="employees().length === 0"
+      class="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-slate-400 disabled:cursor-not-allowed transition flex items-center gap-2"
+    >
+      <span>➕</span> Nuevo Reporte
+    </button>
+  </div>
+
+  <!-- Employee Filter -->
+  <div class="mb-6 bg-white rounded-lg shadow p-4 flex items-center gap-3">
+    <label class="text-sm font-medium text-slate-700">Empleado:</label>
+    <select
+      [value]="selectedEmployeeId()"
+      (change)="onEmployeeFilterChange($event.target.value)"
+      class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[250px]"
+    >
+      @if (employees().length === 0) {
+        <option value="">No hay empleados disponibles</option>
+      }
+      @for (employee of employees(); track employee.id) {
+        <option [value]="employee.id">{{ employee.name }} ({{ employee.email }})</option>
+      }
+    </select>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="flex flex-col items-center justify-center py-16">
+      <div class="animate-spin text-4xl">⟳</div>
+      <p class="mt-4 text-slate-600">Cargando reportes...</p>
+    </div>
+  }
+
+  <!-- Reports Table -->
+  @if (!loading()) {
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-slate-100 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Empleado</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Título</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Período</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Estado</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Gastos</th>
+              <th class="px-6 py-3 text-right text-sm font-semibold text-slate-700">Total</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Activo</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Creado</th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (report of reports(); track report.id) {
+              <tr class="border-b border-slate-200 hover:bg-slate-50 transition">
+                <!-- Employee -->
+                <td class="px-6 py-4 text-sm text-slate-700">{{ report.employeeName }}</td>
+
+                <!-- Title -->
+                <td class="px-6 py-4 text-sm font-medium text-slate-900">{{ report.title }}</td>
+
+                <!-- Period -->
+                <td class="px-6 py-4 text-sm text-slate-700">
+                  {{ report.periodMonth | date: 'MMM yyyy' }}
+                </td>
+
+                <!-- Status -->
+                <td class="px-6 py-4 text-center">
+                  <span [class]="'px-3 py-1 rounded text-xs font-medium inline-flex items-center gap-1 ' + getStatusColor(report.status)">
+                    {{ getStatusIcon(report.status) }}
+                    {{ report.status }}
+                  </span>
+                </td>
+
+                <!-- Expense Count -->
+                <td class="px-6 py-4 text-center text-sm text-slate-700">
+                  {{ report.expenseCount }}
+                </td>
+
+                <!-- Total Amount -->
+                <td class="px-6 py-4 text-right text-sm font-medium text-slate-900">
+                  {{ report.totalAmount | number: '1.2-2' }}
+                </td>
+
+                <!-- Active Status -->
+                <td class="px-6 py-4 text-center">
+                  <label class="inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      [checked]="report.isActive"
+                      (change)="toggleReportStatus(report)"
+                      class="sr-only peer"
+                    />
+                    <div class="relative w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  </label>
+                </td>
+
+                <!-- Created Date -->
+                <td class="px-6 py-4 text-sm text-slate-700">
+                  {{ report.createdAt | date: 'short' }}
+                </td>
+
+                <!-- Actions -->
+                <td class="px-6 py-4 text-center">
+                  <div class="flex items-center justify-center gap-2">
+                    <button
+                      (click)="viewReportDetails(report)"
+                      title="Ver detalles"
+                      class="text-blue-600 hover:text-blue-800 font-medium text-sm"
+                    >
+                      👁️
+                    </button>
+                    @if (canEdit(report)) {
+                      <button
+                        (click)="openEditForm(report)"
+                        title="Editar"
+                        class="text-green-600 hover:text-green-800 font-medium text-sm"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        (click)="closeReport(report)"
+                        [disabled]="actionLoading() === report.id"
+                        title="Cerrar reporte (bloquea agregar gastos)"
+                        class="px-2 py-1 bg-amber-500 text-white rounded text-xs font-medium hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                      >
+                        @if (actionLoading() === report.id) {
+                          <span class="animate-spin inline-block">⟳</span>
+                        } @else {
+                          🔒 Cerrar
+                        }
+                      </button>
+                    }
+                    @if (report.status === 'Submitted') {
+                      <button
+                        (click)="approveReport(report)"
+                        [disabled]="actionLoading() === report.id"
+                        title="Aprobar reporte"
+                        class="px-2 py-1 bg-green-600 text-white rounded text-xs font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                      >
+                        @if (actionLoading() === report.id) {
+                          <span class="animate-spin inline-block">⟳</span>
+                        } @else {
+                          ✅ Aprobar
+                        }
+                      </button>
+                      <button
+                        (click)="openRejectModal(report)"
+                        [disabled]="actionLoading() === report.id"
+                        title="Rechazar reporte"
+                        class="px-2 py-1 bg-red-600 text-white rounded text-xs font-medium hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                      >
+                        ❌ Rechazar
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+
+            @if (reports().length === 0) {
+              <tr>
+                <td colspan="9" class="px-6 py-12 text-center">
+                  <div class="flex flex-col items-center justify-center text-slate-500">
+                    <div class="text-5xl mb-4">📭</div>
+                    <p class="text-slate-600">Este empleado no tiene reportes aún</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-200 text-sm text-slate-600">
+        <div>
+          Mostrando {{ (pageIndex() * pageSize() + 1) | number }} a {{ Math.min((pageIndex() + 1) * pageSize(), total()) | number }} de {{ total() | number }}
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            (click)="previousPage()"
+            [disabled]="pageIndex() === 0"
+            class="px-3 py-1 border border-slate-300 rounded text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            ‹
+          </button>
+
+          <span class="px-3 py-1">{{ pageIndex() + 1 }}</span>
+
+          <button
+            (click)="nextPage()"
+            [disabled]="(pageIndex() + 1) * pageSize() >= total()"
+            class="px-3 py-1 border border-slate-300 rounded text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            ›
+          </button>
+
+          <select
+            [value]="pageSize()"
+            (change)="changePageSize(+$event.target.value)"
+            class="ml-4 px-3 py-1 border border-slate-300 rounded text-slate-600"
+          >
+            <option [value]="10">10</option>
+            <option [value]="25">25</option>
+            <option [value]="50">50</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Reject Modal -->
+  @if (showRejectModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+        <div class="p-6 border-b border-slate-200">
+          <h2 class="text-xl font-bold text-slate-900">Rechazar Reporte</h2>
+          <p class="text-sm text-slate-600 mt-1">Indica el motivo del rechazo para que el empleado pueda corregirlo.</p>
+        </div>
+
+        <form [formGroup]="rejectCommentForm" (ngSubmit)="confirmReject()" class="p-6 space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Motivo del rechazo *</label>
+            <textarea
+              formControlName="comment"
+              rows="4"
+              placeholder="Describe el motivo del rechazo..."
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"
+            ></textarea>
+            @if (rejectCommentForm.get('comment')?.hasError('required') && rejectCommentForm.get('comment')?.touched) {
+              <p class="mt-1 text-sm text-red-600">El motivo es requerido</p>
+            }
+            @if (rejectCommentForm.get('comment')?.hasError('minlength') && rejectCommentForm.get('comment')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Mínimo 5 caracteres</p>
+            }
+          </div>
+
+          <div class="flex gap-3 pt-2">
+            <button
+              type="button"
+              (click)="closeRejectModal()"
+              class="flex-1 px-4 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              [disabled]="rejectCommentForm.invalid || actionLoading() !== null"
+              class="flex-1 px-4 py-2 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 disabled:bg-slate-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+            >
+              @if (actionLoading() !== null) {
+                <span class="animate-spin">⟳</span>
+              }
+              Rechazar Reporte
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Form Modal -->
+  @if (showForm()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+        <div class="p-6 border-b border-slate-200">
+          <h2 class="text-xl font-bold text-slate-900">
+            {{ editing() ? 'Editar Reporte' : 'Crear Nuevo Reporte' }}
+          </h2>
+        </div>
+
+        <form [formGroup]="reportForm" (ngSubmit)="submitForm()" class="p-6 space-y-4">
+          <!-- Employee -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Empleado *</label>
+            <select
+              formControlName="userId"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:text-slate-500"
+            >
+              <option value="" disabled>Selecciona un empleado</option>
+              @for (employee of employees(); track employee.id) {
+                <option [value]="employee.id">{{ employee.name }} ({{ employee.email }})</option>
+              }
+            </select>
+            @if (reportForm.get('userId')?.hasError('required') && reportForm.get('userId')?.touched) {
+              <p class="mt-1 text-sm text-red-600">El empleado es requerido</p>
+            }
+          </div>
+
+          <!-- Title -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Título *</label>
+            <input
+              type="text"
+              formControlName="title"
+              placeholder="Ej: Viaje a Bogotá"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            @if (reportForm.get('title')?.hasError('required') && reportForm.get('title')?.touched) {
+              <p class="mt-1 text-sm text-red-600">El título es requerido</p>
+            }
+            @if (reportForm.get('title')?.hasError('minlength') && reportForm.get('title')?.touched) {
+              <p class="mt-1 text-sm text-red-600">Mínimo 3 caracteres</p>
+            }
+          </div>
+
+          <!-- Period Month -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Período *</label>
+            <input
+              type="date"
+              formControlName="periodMonth"
+              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            @if (reportForm.get('periodMonth')?.hasError('required') && reportForm.get('periodMonth')?.touched) {
+              <p class="mt-1 text-sm text-red-600">El período es requerido</p>
+            }
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-3 pt-4">
+            <button
+              type="button"
+              (click)="closeForm()"
+              class="flex-1 px-4 py-2 border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              [disabled]="reportForm.invalid || formSubmitting()"
+              class="flex-1 px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-slate-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+            >
+              @if (formSubmitting()) {
+                <span class="animate-spin">⟳</span>
+              }
+              {{ editing() ? 'Actualizar' : 'Crear' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Detail Panel -->
+  @if (selectedReport()) {
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-end z-50">
+      <div class="bg-white w-full sm:w-96 h-full overflow-y-auto shadow-lg animate-slide-in-right">
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white">
+          <h2 class="text-xl font-bold text-slate-900">Detalles del Reporte</h2>
+          <button
+            (click)="closeDetails()"
+            class="text-slate-500 hover:text-slate-700 text-2xl"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Basic Info -->
+          <div class="space-y-3">
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase">Empleado</p>
+              <p class="text-sm font-semibold text-slate-900">{{ selectedReport()!.employeeName }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase">Título</p>
+              <p class="text-sm font-semibold text-slate-900">{{ selectedReport()!.title }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase">Estado</p>
+              <span [class]="'px-3 py-1 rounded text-xs font-medium inline-flex items-center gap-1 ' + getStatusColor(selectedReport()!.status)">
+                {{ getStatusIcon(selectedReport()!.status) }}
+                {{ selectedReport()!.status }}
+              </span>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase">Período</p>
+              <p class="text-sm font-semibold text-slate-900">{{ selectedReport()!.periodMonth | date: 'MMMM yyyy' }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase">Activo</p>
+              <p class="text-sm font-semibold text-slate-900">
+                @if (selectedReport()!.isActive) {
+                  <span class="text-green-600">✓ Activo</span>
+                } @else {
+                  <span class="text-red-600">✗ Inactivo</span>
+                }
+              </p>
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div class="bg-slate-50 rounded-lg p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-slate-600">Total de Gastos:</span>
+              <span class="text-sm font-semibold text-slate-900">{{ selectedReport()!.expenseCount }}</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-slate-600">Monto Total:</span>
+              <span class="text-lg font-bold text-blue-600">{{ selectedReport()!.totalAmount | number: '1.2-2' }}</span>
+            </div>
+          </div>
+
+          <!-- Rejection Comment -->
+          @if (selectedReport()!.rejectionComment) {
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+              <p class="text-xs font-bold text-red-700 uppercase mb-1">Motivo del Rechazo</p>
+              <p class="text-sm text-red-800">{{ selectedReport()!.rejectionComment }}</p>
+            </div>
+          }
+
+          <!-- Expenses List -->
+          @if (selectedReport()!.expenses && selectedReport()!.expenses.length > 0) {
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900 mb-3">Gastos ({{ selectedReport()!.expenses.length }})</h3>
+              <div class="space-y-2 max-h-72 overflow-y-auto">
+                @for (expense of selectedReport()!.expenses; track expense.id) {
+                  <div class="p-3 bg-slate-50 rounded-lg" [class.bg-red-50]="expense.policyViolation" [class.border]="expense.policyViolation" [class.border-red-200]="expense.policyViolation">
+                    <div class="flex justify-between items-start mb-1">
+                      <p class="text-xs font-semibold text-slate-900">{{ (expense.category | categoryLabel).label }}</p>
+                      <p class="text-xs font-bold text-blue-600">{{ expense.amount | number: '1.2-2' }}</p>
+                    </div>
+                    <p class="text-xs text-slate-600">{{ expense.description }}</p>
+                    <div class="flex items-center justify-between mt-1">
+                      <p class="text-xs text-slate-500">{{ expense.date | date: 'short' }}</p>
+                      @if (expense.receiptUrl) {
+                        <button
+                          (click)="openReceiptViewer(expense.receiptUrl)"
+                          class="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 font-medium"
+                          title="Ver evidencia"
+                        >
+                          🖼️ Ver foto
+                        </button>
+                      }
+                    </div>
+                    @if (expense.policyViolation) {
+                      <p class="text-xs text-red-600 mt-1 flex items-center gap-1">
+                        <span>⚠️</span> {{ expense.violationMessage }}
+                      </p>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Dates -->
+          <div class="text-xs text-slate-500 space-y-1 border-t border-slate-200 pt-4">
+            <p>Creado: {{ selectedReport()!.createdAt | date: 'medium' }}</p>
+            @if (selectedReport()!.submittedAt) {
+              <p>Enviado: {{ selectedReport()!.submittedAt | date: 'medium' }}</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,197 @@
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Políticas de Gastos</h1>
+      <p class="text-slate-600 mt-2">Límites y reglas por categoría</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="flex flex-col items-center justify-center py-16">
+        <div class="animate-spin text-4xl">⟳</div>
+        <p class="mt-4 text-slate-600">Cargando políticas...</p>
+      </div>
+    }
+
+    <!-- Table -->
+    @if (!loading()) {
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-slate-100 border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Categoría</th>
+              <th class="px-6 py-3 text-right text-sm font-semibold text-slate-700">Límite Diario</th>
+              <th class="px-6 py-3 text-right text-sm font-semibold text-slate-700">Máx por Gasto</th>
+              <th class="px-6 py-3 text-right text-sm font-semibold text-slate-700">Recibo Obligatorio ></th>
+              <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of categoriesWithPolicies(); track row.category) {
+
+              <!-- ── Row: Adding new policy for this category ── -->
+              @if (addingCategory() === row.category) {
+                <tr class="border-b border-slate-200 bg-green-50">
+                  <td class="px-6 py-4 text-sm font-medium text-slate-900">
+                    {{ (row.category | categoryLabel).label }}
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <input
+                      type="number"
+                      [formControl]="$any(newPolicyForm.get('maxDailyAmount'))"
+                      placeholder="0.00"
+                      class="w-32 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <input
+                      type="number"
+                      [formControl]="$any(newPolicyForm.get('maxPerExpense'))"
+                      placeholder="0.00"
+                      class="w-32 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <input
+                      type="number"
+                      [formControl]="$any(newPolicyForm.get('requiresReceiptAbove'))"
+                      placeholder="0.00"
+                      class="w-32 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </td>
+                  <td class="px-6 py-4 text-center space-x-2">
+                    <button
+                      (click)="saveNew(row.category)"
+                      [disabled]="newPolicyForm.invalid"
+                      class="text-green-600 hover:text-green-800 font-medium text-sm inline-block disabled:text-slate-400 disabled:cursor-not-allowed"
+                      title="Guardar"
+                    >
+                      ✓
+                    </button>
+                    <button
+                      (click)="cancelAdd()"
+                      class="text-slate-600 hover:text-slate-800 font-medium text-sm inline-block"
+                      title="Cancelar"
+                    >
+                      ✕
+                    </button>
+                  </td>
+                </tr>
+
+              <!-- ── Row: Existing policy ── -->
+              } @else if (row.policy) {
+                <tr class="border-b border-slate-200 hover:bg-slate-50 transition" [class.bg-blue-50]="editing() === row.policy.id">
+                  <td class="px-6 py-4 text-sm text-slate-900 font-medium">
+                    {{ (row.category | categoryLabel).label }}
+                  </td>
+
+                  <td class="px-6 py-4 text-right">
+                    @if (editing() !== row.policy.id) {
+                      <span class="text-sm text-slate-700">{{ row.policy.maxDailyAmount | currencyFormat }}</span>
+                    } @else {
+                      <input
+                        type="number"
+                        [formControl]="$any(editForms[row.policy.id].get('maxDailyAmount'))"
+                        class="w-32 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    }
+                  </td>
+
+                  <td class="px-6 py-4 text-right">
+                    @if (editing() !== row.policy.id) {
+                      <span class="text-sm text-slate-700">{{ row.policy.maxPerExpense | currencyFormat }}</span>
+                    } @else {
+                      <input
+                        type="number"
+                        [formControl]="$any(editForms[row.policy.id].get('maxPerExpense'))"
+                        class="w-32 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    }
+                  </td>
+
+                  <td class="px-6 py-4 text-right">
+                    @if (editing() !== row.policy.id) {
+                      <span class="text-sm text-slate-700">{{ row.policy.requiresReceiptAbove | currencyFormat }}</span>
+                    } @else {
+                      <input
+                        type="number"
+                        [formControl]="$any(editForms[row.policy.id].get('requiresReceiptAbove'))"
+                        class="w-32 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    }
+                  </td>
+
+                  <td class="px-6 py-4 text-center space-x-2">
+                    @if (editing() !== row.policy.id) {
+                      <button
+                        (click)="startEdit(row.policy)"
+                        class="text-blue-600 hover:text-blue-800 font-medium text-sm inline-block"
+                        title="Editar"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        (click)="deletePolicy(row.policy)"
+                        class="text-red-600 hover:text-red-800 font-medium text-sm inline-block"
+                        title="Eliminar"
+                      >
+                        🗑️
+                      </button>
+                    } @else {
+                      <button
+                        (click)="saveEdit(row.policy)"
+                        [disabled]="editForms[row.policy.id].invalid"
+                        class="text-green-600 hover:text-green-800 font-medium text-sm inline-block disabled:text-slate-400 disabled:cursor-not-allowed"
+                        title="Guardar"
+                      >
+                        ✓
+                      </button>
+                      <button
+                        (click)="cancelEdit(row.policy.id)"
+                        class="text-slate-600 hover:text-slate-800 font-medium text-sm inline-block"
+                        title="Cancelar"
+                      >
+                        ✕
+                      </button>
+                    }
+                  </td>
+                </tr>
+
+              <!-- ── Row: No policy yet ── -->
+              } @else {
+                <tr class="border-b border-slate-200 hover:bg-slate-50 transition opacity-60 hover:opacity-100">
+                  <td class="px-6 py-4 text-sm text-slate-700 font-medium">
+                    {{ (row.category | categoryLabel).label }}
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <span class="text-xs text-slate-400 italic">Sin límite</span>
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <span class="text-xs text-slate-400 italic">Sin límite</span>
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <span class="text-xs text-slate-400 italic">No requerido</span>
+                  </td>
+                  <td class="px-6 py-4 text-center">
+                    <button
+                      (click)="startAdd(row.category)"
+                      [disabled]="addingCategory() !== null"
+                      class="text-green-600 hover:text-green-800 font-medium text-sm inline-flex items-center gap-1 disabled:text-slate-400 disabled:cursor-not-allowed"
+                      title="Agregar política"
+                    >
+                      <span class="text-base leading-none">+</span>
+                      <span>Agregar</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

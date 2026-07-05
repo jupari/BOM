@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find \"c:\\\\proyecto-personal\\\\Legalizacion de gastos\\\\backend\\\\src\" -type f -name \"*CreateExpenseCommand*\")",
+      "Read(//c/proyecto-personal/Legalizacion de gastos/backend/src/**)"
+    ]
+  }
+}

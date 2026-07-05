@@ -1,0 +1,143 @@
+<div class="flex flex-col h-screen overflow-hidden">
+
+  <!-- Header -->
+  <header class="h-16 bg-gradient-to-r from-blue-700 to-blue-900 flex items-center px-4 gap-3 shadow-lg flex-shrink-0">
+    <button mat-icon-button (click)="toggleSidenav()" class="text-white">
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <div class="flex items-center gap-2 min-w-0">
+      <svg width="28" height="28" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
+        <path d="M60 12 L102 36 L102 84 L60 108 L18 84 L18 36 Z"
+              fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.7)" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="30" y="66" width="14" height="18" rx="3" fill="white" opacity="0.5"/>
+        <rect x="53" y="54" width="14" height="30" rx="3" fill="white" opacity="0.75"/>
+        <rect x="76" y="40" width="14" height="44" rx="3" fill="white"/>
+        <path d="M37 74 L60 62 L83 48" stroke="#93c5fd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="83" cy="48" r="7" fill="#93c5fd"/>
+      </svg>
+      <span class="text-white font-bold text-base truncate hidden sm:block">Business Operations Manager</span>
+    </div>
+
+    <div class="flex-1"></div>
+
+    <div class="flex items-center gap-2">
+      <!-- Notifications -->
+      <button mat-icon-button [matBadge]="pendingCount() || null" matBadgeColor="warn" class="text-white">
+        <mat-icon>notifications</mat-icon>
+      </button>
+
+      <!-- User menu — custom dropdown with fixed positioning -->
+      <div class="relative">
+        <button
+          (click)="toggleUserMenu()"
+          class="flex items-center gap-2 text-white px-2 py-1.5 rounded-lg hover:bg-white/10 transition-colors">
+          <mat-icon class="flex-shrink-0">account_circle</mat-icon>
+          <span class="text-sm font-medium max-w-[140px] truncate hidden md:block">
+            {{ authService.currentUser()?.name }}
+          </span>
+          <mat-icon class="text-sm flex-shrink-0 transition-transform"
+            [class.rotate-180]="userMenuOpen()">expand_more</mat-icon>
+        </button>
+
+        @if (userMenuOpen()) {
+          <!-- Backdrop -->
+          <div class="fixed inset-0 z-[998]" (click)="closeUserMenu()"></div>
+          <!-- Dropdown -->
+          <div class="fixed top-14 right-4 z-[999] bg-white rounded-xl shadow-2xl border border-gray-100 min-w-[220px] overflow-hidden">
+            <div class="px-4 py-3 bg-gray-50 border-b border-gray-100">
+              <p class="text-xs text-gray-400 mb-0.5">Sesión activa</p>
+              <p class="text-sm font-semibold text-gray-800 truncate">{{ authService.currentUser()?.name }}</p>
+              <p class="text-xs text-gray-500 truncate">{{ authService.currentUser()?.email }}</p>
+            </div>
+            <button
+              (click)="logout()"
+              class="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium">
+              <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">logout</mat-icon>
+              Cerrar sesión
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- SignalR indicator -->
+    <div [class]="signalrConnected()
+      ? 'w-2.5 h-2.5 bg-green-400 rounded-full flex-shrink-0'
+      : 'w-2.5 h-2.5 bg-red-400 rounded-full animate-pulse flex-shrink-0'">
+    </div>
+  </header>
+
+  <!-- Body -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- Sidenav -->
+    <nav [class]="sidenavOpen()
+      ? 'w-64 bg-white border-r border-slate-200 overflow-y-auto flex-shrink-0 transition-all duration-200'
+      : 'w-0 overflow-hidden flex-shrink-0 transition-all duration-200'">
+      <ul class="list-none m-0 p-3 space-y-0.5 min-w-[240px]">
+
+        @for (entry of filteredNavEntries(); track entry.label) {
+
+          @if (entry.type === 'item') {
+            <!-- Simple nav item -->
+            <li>
+              <a [routerLink]="entry.route"
+                 routerLinkActive="bg-blue-50 !text-blue-700 font-semibold"
+                 [routerLinkActiveOptions]="{ exact: $any(entry).exact ?? false }"
+                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 no-underline font-medium text-sm transition-colors duration-150 hover:bg-slate-100 hover:text-slate-800">
+                <mat-icon class="flex-shrink-0 !text-[20px] !w-5 !h-5 !leading-5">{{ entry.icon }}</mat-icon>
+                <span class="truncate">{{ entry.label }}</span>
+              </a>
+            </li>
+
+          } @else {
+            <!-- Collapsible group -->
+            <li>
+              <button
+                (click)="toggleGroup(entry.label)"
+                [class]="isGroupActive(entry)
+                  ? 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-blue-700 bg-blue-50/60 font-semibold text-sm transition-colors duration-150 hover:bg-blue-50 cursor-pointer border-0'
+                  : 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 bg-transparent font-medium text-sm transition-colors duration-150 hover:bg-slate-100 hover:text-slate-800 cursor-pointer border-0'">
+                <mat-icon class="flex-shrink-0 !text-[20px] !w-5 !h-5 !leading-5">{{ entry.icon }}</mat-icon>
+                <span class="truncate flex-1 text-left">{{ entry.label }}</span>
+                <mat-icon
+                  class="!text-[18px] !w-[18px] !h-[18px] !leading-[18px] flex-shrink-0 transition-transform duration-200"
+                  [class.rotate-180]="isGroupExpanded(entry.label)">
+                  expand_more
+                </mat-icon>
+              </button>
+
+              <!-- Submenu children -->
+              <div
+                class="overflow-hidden transition-all duration-200 ease-in-out"
+                [style.max-height]="isGroupExpanded(entry.label) ? '500px' : '0px'"
+                [style.opacity]="isGroupExpanded(entry.label) ? '1' : '0'">
+                <ul class="list-none m-0 mt-1 ml-4 pl-3 border-l-2 border-blue-100 space-y-0.5 pb-1">
+                  @for (child of $any(entry).children; track child.route) {
+                    <li>
+                      <a [routerLink]="child.route"
+                         routerLinkActive="bg-blue-50 !text-blue-700 font-semibold"
+                         [routerLinkActiveOptions]="{ exact: false }"
+                         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 no-underline font-medium text-sm transition-colors duration-150 hover:bg-slate-100 hover:text-slate-800">
+                        <mat-icon class="flex-shrink-0 !text-[18px] !w-[18px] !h-[18px] !leading-[18px]">{{ child.icon }}</mat-icon>
+                        <span class="truncate">{{ child.label }}</span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </li>
+          }
+        }
+
+      </ul>
+    </nav>
+
+    <!-- Main content -->
+    <main class="flex-1 overflow-y-auto bg-slate-50 p-6">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+</div>

@@ -1,0 +1,167 @@
+@use './app/theme/app-theme' as theme;
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', 'Roboto', sans-serif;
+  background-color: #f8fafc;
+  color: #1f2937;
+}
+
+/* Global Input and Select Styling */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  display: block !important;
+  width: 100% !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+  color: #1f2937 !important;
+  background-color: white !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  transition: all 0.2s !important;
+  font-family: 'Inter', 'Roboto', sans-serif !important;
+  box-sizing: border-box !important;
+
+  &::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  &:focus {
+    outline: none !important;
+    border-color: #1e40af !important;
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1) !important;
+  }
+
+  &:disabled {
+    background-color: #f1f5f9 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed !important;
+  }
+}
+
+/* Specific Material Form Field Overrides */
+.mat-mdc-form-field {
+  width: 100% !important;
+
+  .mat-mdc-text-field-wrapper {
+    padding-bottom: 0 !important;
+  }
+
+  .mdc-text-field {
+    height: auto !important;
+    padding: 0 !important;
+
+    input {
+      padding: 12px 16px !important;
+      font-size: 15px !important;
+      min-height: 44px !important;
+    }
+  }
+
+  .mat-mdc-form-field-error {
+    font-size: 12px !important;
+    margin-top: 4px !important;
+  }
+
+  mat-label {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    color: #475569 !important;
+  }
+
+  mat-icon[matSuffix] {
+    margin-right: 8px !important;
+    color: #94a3b8 !important;
+  }
+}
+
+/* Button Styles */
+button {
+  font-family: 'Inter', 'Roboto', sans-serif !important;
+  font-size: 14px !important;
+}
+
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-stroked-button {
+  text-transform: none !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  padding: 8px 16px !important;
+  min-height: 40px !important;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Ensure Material overlays (menus, dialogs, tooltips) always render above page content */
+.cdk-overlay-container {
+  z-index: 9999 !important;
+}
+
+/* Global Material overrides */
+.mat-mdc-card {
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+.mat-mdc-button, .mat-mdc-raised-button {
+  border-radius: 4px !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+  height: auto !important;
+  padding: 8px 16px !important;
+}
+
+/* Material Form Field Fixes */
+.mat-mdc-form-field {
+  display: block !important;
+  width: 100% !important;
+  margin-bottom: 16px !important;
+
+  .mat-mdc-text-field-wrapper {
+    padding-bottom: 0.75em !important;
+  }
+
+  .mdc-text-field--outlined {
+    height: 56px !important;
+  }
+
+  input.mat-mdc-input-element {
+    font-size: 15px !important;
+    padding: 16px 12px !important;
+  }
+
+  .mat-mdc-form-field-error {
+    font-size: 12px !important;
+    margin-top: 4px !important;
+  }
+}

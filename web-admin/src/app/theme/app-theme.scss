@@ -1,0 +1,70 @@
+@use 'sass:map';
+
+// Angular Material theme customization
+
+// Custom variables
+$primary-color: #1e40af;
+$accent-color: #4caf50;
+$warn-color: #dc2626;
+
+$colors: (
+  'success': #16a34a,
+  'warning': #d97706,
+  'error': #dc2626,
+  'info': #0284c7,
+  'surface': #f8fafc,
+  'surface-dim': #e2e8f0,
+);
+
+// Spacing system
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-2xl: 48px;
+
+// Typography
+body {
+  font-family: 'Inter', 'Roboto', sans-serif;
+  color: #1f2937;
+}
+
+// Utilities
+.text-success { color: map.get($colors, 'success'); }
+.text-warning { color: map.get($colors, 'warning'); }
+.text-error { color: map.get($colors, 'error'); }
+.text-info { color: map.get($colors, 'info'); }
+
+.bg-success { background-color: map.get($colors, 'success'); }
+.bg-warning { background-color: map.get($colors, 'warning'); }
+.bg-error { background-color: map.get($colors, 'error'); }
+.bg-info { background-color: map.get($colors, 'info'); }
+.bg-surface { background-color: map.get($colors, 'surface'); }
+
+.spacing-xs { margin: $spacing-xs; }
+.spacing-sm { margin: $spacing-sm; }
+.spacing-md { margin: $spacing-md; }
+.spacing-lg { margin: $spacing-lg; }
+.spacing-xl { margin: $spacing-xl; }
+
+.px-md { padding-left: $spacing-md; padding-right: $spacing-md; }
+.py-md { padding-top: $spacing-md; padding-bottom: $spacing-md; }
+.p-md { padding: $spacing-md; }
+
+.mx-auto { margin-left: auto; margin-right: auto; }
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-md { gap: $spacing-md; }
+
+.rounded { border-radius: 4px; }
+.rounded-lg { border-radius: 8px; }
+.rounded-full { border-radius: 9999px; }
+
+.shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+.shadow { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
+.shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+.shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
