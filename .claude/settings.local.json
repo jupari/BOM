@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "Skill(update-config)",
-      "Skill(update-config:*)"
+      "Skill(update-config:*)",
+      "Bash(npm start *)",
+      "Bash(tee dev-server.log)",
+      "Bash(timeout 60 npx ng build)"
     ]
   }
 }

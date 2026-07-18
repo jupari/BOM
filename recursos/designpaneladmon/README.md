@@ -3,9 +3,6 @@
 ## Overview
 Rediseño del panel administrativo Angular del repositorio `jupari/BOM` (`web-admin/`). Mantiene el stack y las rutas actuales pero moderniza layout, jerarquía visual, densidad y estados (incluye modo oscuro). **Cubre las 17 vistas del panel** (todas las rutas bajo `/dashboard/*`), incluyendo un constructor CRUD completo para Encuestas. No queda ninguna vista en estado placeholder.
 
-## Important: no hay acceso de escritura al repo
-Este agente no tiene permisos para crear ramas ni hacer push a `jupari/BOM`. Este paquete es la entrega de diseño para que tu equipo (o Claude Code con acceso al repo) cree la rama e implemente los cambios.
-
 ## About the Design Files
 El archivo `Panel Administrativo.dc.html` es un **prototipo de referencia en HTML** (interactivo, con datos de ejemplo) — no es código para copiar tal cual. La tarea es **recrear este diseño dentro de la app Angular existente** (`web-admin/`), usando Angular Material + Tailwind ya presentes en el proyecto, sus componentes standalone, signals y el `ShellComponent`/`app.routes.ts` actuales — no introducir un framework nuevo.
 
