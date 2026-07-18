@@ -8,29 +8,49 @@ import { StatusBadgePipe } from '../pipes/status-badge.pipe';
   standalone: true,
   imports: [CommonModule, MatIconModule, StatusBadgePipe],
   template: `
-    <div class="status-badge" [ngStyle]="badgeStyles()">
+    <div class="badge" [ngClass]="'badge-' + getBadgeClass()">
       <mat-icon class="status-icon">{{ (status | statusBadge).icon }}</mat-icon>
       <span class="status-label">{{ (status | statusBadge).label }}</span>
     </div>
   `,
   styles: [`
-    .status-badge {
+    .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
 
       .status-icon {
-        font-size: 16px;
-        width: 16px;
-        height: 16px;
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
       }
 
       .status-label {
         white-space: nowrap;
+      }
+
+      &.badge-pending {
+        background-color: var(--badge-pending-bg);
+        color: var(--badge-pending-fg);
+      }
+
+      &.badge-approved {
+        background-color: var(--badge-approved-bg);
+        color: var(--badge-approved-fg);
+      }
+
+      &.badge-rejected {
+        background-color: var(--badge-rejected-bg);
+        color: var(--badge-rejected-fg);
+      }
+
+      &.badge-neutral {
+        background-color: var(--badge-neutral-bg);
+        color: var(--badge-neutral-fg);
       }
     }
   `]
@@ -38,14 +58,14 @@ import { StatusBadgePipe } from '../pipes/status-badge.pipe';
 export class StatusBadgeComponent {
   @Input() status: string = 'DRAFT';
 
-  badgeStyles() {
-    const statusMap: any = {
-      DRAFT: { color: '#6b7280', backgroundColor: '#f3f4f6' },
-      SUBMITTED: { color: '#0284c7', backgroundColor: '#e0f2fe' },
-      APPROVED: { color: '#16a34a', backgroundColor: '#dcfce7' },
-      REJECTED: { color: '#dc2626', backgroundColor: '#fee2e2' }
+  getBadgeClass(): string {
+    const classMap: Record<string, string> = {
+      DRAFT: 'neutral',
+      SUBMITTED: 'pending',
+      PENDING: 'pending',
+      APPROVED: 'approved',
+      REJECTED: 'rejected'
     };
-
-    return statusMap[this.status] || statusMap['DRAFT'];
+    return classMap[this.status] || 'neutral';
   }
 }

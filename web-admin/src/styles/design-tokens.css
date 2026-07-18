@@ -1,0 +1,314 @@
+/* Design System Tokens - Light & Dark Mode Support */
+/* Extracted from Panel Administrativo.dc.html prototype */
+
+:root {
+  /* Light Mode Palette */
+  --app-bg: oklch(0.985 0.003 258);
+  --header-bg: oklch(1 0 0);
+  --header-border: oklch(0.91 0.01 258);
+  --sidebar-bg: oklch(1 0 0);
+  --sidebar-border: oklch(0.92 0.01 258);
+  --card-bg: oklch(1 0 0);
+  --card-border: oklch(0.92 0.01 258);
+  --row-border: oklch(0.95 0.01 258);
+  --table-header-bg: oklch(0.98 0.003 258);
+  --dropdown-header-bg: oklch(0.97 0.005 258);
+
+  /* Text Colors */
+  --text-primary: oklch(0.25 0.02 258);
+  --text-secondary: oklch(0.52 0.02 258);
+  --text-faint: oklch(0.6 0.02 258);
+
+  /* Input & Form */
+  --input-bg: oklch(1 0 0);
+  --input-border: oklch(0.88 0.01 258);
+
+  /* Interactions */
+  --hover-bg: oklch(0.96 0.01 258);
+  --row-hover-bg: oklch(0.985 0.005 258);
+  --nav-active-bg: oklch(0.93 0.03 258);
+  --nav-active-color: oklch(0.38 0.13 258);
+  --nav-inactive-color: oklch(0.4 0.02 258);
+  --group-active-bg: oklch(0.96 0.02 258);
+
+  /* Dividers & Overlays */
+  --divider: oklch(0.9 0.01 258);
+  --overlay-bg: rgba(15, 23, 42, 0.35);
+  --dashed-border: oklch(0.85 0.01 258);
+
+  /* Avatar */
+  --avatar-bg: oklch(0.94 0.03 258);
+  --avatar-fg: oklch(0.4 0.13 258);
+
+  /* Accent Colors */
+  --accent-primary: oklch(0.42 0.14 258);
+  --accent-primary-hover: oklch(0.37 0.14 258);
+
+  /* Badge States */
+  --badge-pending-bg: oklch(0.94 0.05 70);
+  --badge-pending-fg: oklch(0.42 0.12 70);
+  --badge-approved-bg: oklch(0.93 0.05 150);
+  --badge-approved-fg: oklch(0.38 0.13 150);
+  --badge-rejected-bg: oklch(0.93 0.04 25);
+  --badge-rejected-fg: oklch(0.45 0.17 25);
+  --badge-neutral-bg: oklch(0.94 0.01 258);
+  --badge-neutral-fg: oklch(0.45 0.02 258);
+
+  /* Icon Wrappers */
+  --icon-wrap-warn-bg: oklch(0.94 0.04 70);
+  --icon-wrap-warn-fg: oklch(0.42 0.13 70);
+  --icon-wrap-blue-bg: oklch(0.94 0.04 258);
+  --icon-wrap-blue-fg: oklch(0.42 0.13 258);
+  --icon-wrap-green-bg: oklch(0.94 0.04 150);
+  --icon-wrap-green-fg: oklch(0.42 0.13 150);
+
+  /* Charts */
+  --chart-bar-track: oklch(0.95 0.01 258);
+  --chart-bar-active: oklch(0.42 0.14 258);
+  --chart-bar-inactive: oklch(0.85 0.03 258);
+  --chart-blue: oklch(0.5 0.14 258);
+  --chart-green: oklch(0.55 0.13 150);
+  --chart-amber: oklch(0.68 0.14 70);
+  --chart-gray: oklch(0.6 0.02 258);
+
+  /* Chips & Filters */
+  --chip-active-bg: oklch(0.42 0.14 258);
+  --chip-inactive-border: oklch(0.88 0.01 258);
+
+  /* Danger/Actions */
+  --danger-text: oklch(0.5 0.19 25);
+  --danger-hover-bg: oklch(0.97 0.03 25);
+  --approve-btn-bg: oklch(0.94 0.05 150);
+  --approve-btn-fg: oklch(0.4 0.13 150);
+  --approve-btn-hover: oklch(0.9 0.06 150);
+  --reject-btn-bg: oklch(0.94 0.04 25);
+  --reject-btn-fg: oklch(0.45 0.17 25);
+  --reject-btn-hover: oklch(0.9 0.05 25);
+  --reject-border: oklch(0.85 0.05 25);
+  --btn-approve-solid: oklch(0.48 0.14 150);
+
+  /* Misc */
+  --toast-bg: oklch(0.25 0.02 258);
+  --placeholder-icon-bg: oklch(0.95 0.02 258);
+  --placeholder-icon-fg: oklch(0.5 0.05 258);
+  --scrollbar-thumb: oklch(0.85 0.01 258);
+
+  /* Role Colors */
+  --role-admin: oklch(0.4 0.13 258);
+  --role-approver: oklch(0.4 0.12 150);
+  --role-employee: oklch(0.45 0.02 258);
+}
+
+/* Dark Mode */
+:root.dark {
+  /* Dark Mode Palette */
+  --app-bg: oklch(0.17 0.008 258);
+  --header-bg: oklch(0.21 0.01 258);
+  --header-border: oklch(0.3 0.01 258);
+  --sidebar-bg: oklch(0.21 0.01 258);
+  --sidebar-border: oklch(0.3 0.01 258);
+  --card-bg: oklch(0.23 0.01 258);
+  --card-border: oklch(0.32 0.012 258);
+  --row-border: oklch(0.3 0.012 258);
+  --table-header-bg: oklch(0.26 0.012 258);
+  --dropdown-header-bg: oklch(0.27 0.012 258);
+
+  /* Text Colors Dark */
+  --text-primary: oklch(0.93 0.005 258);
+  --text-secondary: oklch(0.72 0.008 258);
+  --text-faint: oklch(0.6 0.01 258);
+
+  /* Input & Form Dark */
+  --input-bg: oklch(0.26 0.012 258);
+  --input-border: oklch(0.36 0.012 258);
+
+  /* Interactions Dark */
+  --hover-bg: oklch(0.29 0.012 258);
+  --row-hover-bg: oklch(0.27 0.012 258);
+  --nav-active-bg: oklch(0.32 0.06 258);
+  --nav-active-color: oklch(0.8 0.09 258);
+  --nav-inactive-color: oklch(0.72 0.01 258);
+  --group-active-bg: oklch(0.29 0.03 258);
+
+  /* Dividers & Overlays Dark */
+  --divider: oklch(0.32 0.012 258);
+  --overlay-bg: rgba(0, 0, 0, 0.6);
+  --dashed-border: oklch(0.36 0.012 258);
+
+  /* Avatar Dark */
+  --avatar-bg: oklch(0.32 0.06 258);
+  --avatar-fg: oklch(0.82 0.1 258);
+
+  /* Accent Colors Dark */
+  --accent-primary: oklch(0.55 0.15 258);
+  --accent-primary-hover: oklch(0.6 0.15 258);
+
+  /* Badge States Dark */
+  --badge-pending-bg: oklch(0.32 0.07 70);
+  --badge-pending-fg: oklch(0.82 0.1 70);
+  --badge-approved-bg: oklch(0.3 0.07 150);
+  --badge-approved-fg: oklch(0.78 0.12 150);
+  --badge-rejected-bg: oklch(0.3 0.06 25);
+  --badge-rejected-fg: oklch(0.78 0.12 25);
+  --badge-neutral-bg: oklch(0.3 0.01 258);
+  --badge-neutral-fg: oklch(0.75 0.01 258);
+
+  /* Icon Wrappers Dark */
+  --icon-wrap-warn-bg: oklch(0.32 0.06 70);
+  --icon-wrap-warn-fg: oklch(0.78 0.12 70);
+  --icon-wrap-blue-bg: oklch(0.32 0.06 258);
+  --icon-wrap-blue-fg: oklch(0.78 0.11 258);
+  --icon-wrap-green-bg: oklch(0.3 0.06 150);
+  --icon-wrap-green-fg: oklch(0.76 0.12 150);
+
+  /* Charts Dark */
+  --chart-bar-track: oklch(0.3 0.012 258);
+  --chart-bar-active: oklch(0.58 0.15 258);
+  --chart-bar-inactive: oklch(0.34 0.02 258);
+  --chart-blue: oklch(0.55 0.14 258);
+  --chart-green: oklch(0.58 0.13 150);
+  --chart-amber: oklch(0.68 0.13 70);
+  --chart-gray: oklch(0.55 0.015 258);
+
+  /* Chips & Filters Dark */
+  --chip-active-bg: oklch(0.5 0.15 258);
+  --chip-inactive-border: oklch(0.36 0.012 258);
+
+  /* Danger/Actions Dark */
+  --danger-text: oklch(0.7 0.17 25);
+  --danger-hover-bg: oklch(0.3 0.06 25);
+  --approve-btn-bg: oklch(0.3 0.07 150);
+  --approve-btn-fg: oklch(0.78 0.12 150);
+  --approve-btn-hover: oklch(0.36 0.08 150);
+  --reject-btn-bg: oklch(0.3 0.06 25);
+  --reject-btn-fg: oklch(0.78 0.12 25);
+  --reject-btn-hover: oklch(0.36 0.07 25);
+  --reject-border: oklch(0.45 0.1 25);
+  --btn-approve-solid: oklch(0.5 0.15 150);
+
+  /* Misc Dark */
+  --toast-bg: oklch(0.32 0.015 258);
+  --placeholder-icon-bg: oklch(0.3 0.02 258);
+  --placeholder-icon-fg: oklch(0.65 0.06 258);
+  --scrollbar-thumb: oklch(0.4 0.012 258);
+
+  /* Role Colors Dark */
+  --role-admin: oklch(0.78 0.11 258);
+  --role-approver: oklch(0.75 0.11 150);
+  --role-employee: oklch(0.75 0.01 258);
+}
+
+/* Typography */
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-secondary);
+}
+
+/* Placeholder styling */
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-faint);
+}
+
+/* Selection */
+::selection {
+  background-color: var(--accent-primary);
+  color: white;
+}
+
+::-moz-selection {
+  background-color: var(--accent-primary);
+  color: white;
+}
+
+/* ==========================================================================
+   Dark Mode Safety Net
+   Many feature pages still use hardcoded Tailwind color utilities (bg-white,
+   text-slate-900, bg-green-100, etc.) instead of the design tokens above.
+   These rules remap the most common ones so text stays legible and card/
+   table backgrounds stay dark when .dark is active, without having to
+   rewrite every page. Selectors are more specific than the plain Tailwind
+   classes so they win despite Tailwind's global `important: true` config.
+   New pages should prefer the CSS variables directly instead of relying
+   on this net.
+   ========================================================================== */
+
+:root.dark {
+  /* Structural backgrounds */
+  .bg-white { background-color: var(--card-bg) !important; }
+  .bg-slate-50, .bg-gray-50, .bg-neutral-50 { background-color: var(--table-header-bg) !important; }
+  .bg-slate-100, .bg-gray-100, .bg-neutral-100 { background-color: var(--hover-bg) !important; }
+  .bg-slate-200, .bg-gray-200, .bg-neutral-200 { background-color: var(--hover-bg) !important; }
+  .bg-slate-300, .bg-gray-300 { background-color: var(--input-border) !important; }
+  .bg-slate-400, .bg-gray-400 { background-color: var(--text-faint) !important; }
+
+  .hover\:bg-slate-50:hover, .hover\:bg-gray-50:hover { background-color: var(--row-hover-bg) !important; }
+  .hover\:bg-slate-100:hover, .hover\:bg-gray-100:hover { background-color: var(--hover-bg) !important; }
+
+  /* Structural text */
+  .text-slate-900, .text-gray-900, .text-slate-800, .text-gray-800 { color: var(--text-primary) !important; }
+  .text-slate-700, .text-gray-700, .text-slate-600, .text-gray-600 { color: var(--text-secondary) !important; }
+  .text-slate-500, .text-gray-500, .text-slate-400, .text-gray-400 { color: var(--text-faint) !important; }
+
+  /* Structural borders */
+  .border-slate-100, .border-gray-100,
+  .border-slate-200, .border-gray-200,
+  .divide-slate-200 > * + *, .divide-gray-200 > * + * { border-color: var(--card-border) !important; }
+  .border-slate-300, .border-gray-300 { border-color: var(--input-border) !important; }
+
+  /* Overlays (backdrop for modals/drawers stay dark in both modes) */
+  .bg-black.bg-opacity-50 { background-color: var(--overlay-bg) !important; }
+
+  /* Angular Material cards not yet migrated */
+  .mat-mdc-card { background-color: var(--card-bg) !important; color: var(--text-primary) !important; }
+
+  /* Status badge / pill color families: bg-{hue}-50|100 + text-{hue}-600|700|800 */
+  .bg-gray-100, .bg-slate-100 { &.text-gray-800, &.text-slate-800 { background-color: var(--badge-neutral-bg) !important; color: var(--badge-neutral-fg) !important; } }
+
+  .bg-blue-50, .bg-blue-100 { background-color: oklch(0.32 0.06 258) !important; }
+  .text-blue-600, .text-blue-700, .text-blue-800 { color: oklch(0.78 0.11 258) !important; }
+  .hover\:text-blue-800:hover { color: oklch(0.85 0.1 258) !important; }
+  .border-blue-200 { border-color: oklch(0.4 0.08 258) !important; }
+
+  .bg-green-50, .bg-green-100 { background-color: var(--badge-approved-bg) !important; }
+  .text-green-600, .text-green-700, .text-green-800 { color: var(--badge-approved-fg) !important; }
+  .hover\:text-green-800:hover { color: oklch(0.85 0.13 150) !important; }
+  .border-green-200 { border-color: oklch(0.4 0.08 150) !important; }
+
+  .bg-red-50, .bg-red-100 { background-color: var(--badge-rejected-bg) !important; }
+  .text-red-600, .text-red-700, .text-red-800 { color: var(--badge-rejected-fg) !important; }
+  .hover\:text-red-800:hover { color: oklch(0.85 0.13 25) !important; }
+  .border-red-200 { border-color: oklch(0.45 0.1 25) !important; }
+
+  .bg-amber-50, .bg-amber-100, .bg-yellow-50, .bg-yellow-100 { background-color: var(--badge-pending-bg) !important; }
+  .text-amber-600, .text-amber-700, .text-amber-800,
+  .text-yellow-600, .text-yellow-700, .text-yellow-800 { color: var(--badge-pending-fg) !important; }
+
+  .bg-purple-50, .bg-purple-100, .bg-indigo-50, .bg-indigo-100 { background-color: oklch(0.32 0.08 300) !important; }
+  .text-purple-600, .text-purple-700, .text-purple-800,
+  .text-indigo-600, .text-indigo-700, .text-indigo-800 { color: oklch(0.8 0.11 300) !important; }
+
+  .bg-orange-50, .bg-orange-100 { background-color: oklch(0.32 0.08 50) !important; }
+  .text-orange-600, .text-orange-700, .text-orange-800 { color: oklch(0.8 0.12 50) !important; }
+
+  .bg-teal-50, .bg-teal-100, .bg-cyan-50, .bg-cyan-100 { background-color: oklch(0.32 0.07 200) !important; }
+  .text-teal-600, .text-teal-700, .text-teal-800,
+  .text-cyan-600, .text-cyan-700, .text-cyan-800 { color: oklch(0.8 0.1 200) !important; }
+
+  /* Inline sub-panels used inside cards (e.g. summary boxes, expense list items) */
+  .bg-slate-50, .bg-gray-50 { &.rounded-lg, &.rounded { background-color: var(--table-header-bg) !important; } }
+}

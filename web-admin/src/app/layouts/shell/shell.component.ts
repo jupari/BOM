@@ -52,11 +52,13 @@ export class ShellComponent {
   private pendingCountSignal = signal(0);
   private userMenuOpenSignal = signal(false);
   private expandedGroupsSignal = signal<Record<string, boolean>>({ 'Gastos': false });
+  private darkModeSignal = signal(this.loadDarkModeSetting());
 
   sidenavOpen = this.sidenavOpenSignal.asReadonly();
   pendingCount = this.pendingCountSignal.asReadonly();
   userMenuOpen = this.userMenuOpenSignal.asReadonly();
   expandedGroups = this.expandedGroupsSignal.asReadonly();
+  darkMode = this.darkModeSignal.asReadonly();
 
   private router = inject(Router);
 
@@ -69,7 +71,6 @@ export class ShellComponent {
   );
 
   navEntries: NavEntry[] = [
-    { type: 'item', label: 'Dashboard', route: '/dashboard', icon: 'dashboard', roles: ['APPROVER', 'ADMIN'], exact: true },
     { type: 'item', label: 'Clientes',          route: '/dashboard/customers',      icon: 'contacts',               roles: ['ADMIN', 'APPROVER'] },
     {
       type: 'group',
@@ -134,7 +135,12 @@ export class ShellComponent {
   signalrService = inject(SignalRService);
   signalrConnected = computed(() => this.signalrService.connected());
 
-  constructor(public authService: AuthService) {}
+  constructor(public authService: AuthService) {
+    // Apply dark mode on init
+    if (this.darkModeSignal()) {
+      document.documentElement.classList.add('dark');
+    }
+  }
 
   filteredNavEntries = computed(() =>
     this.navEntries
@@ -161,7 +167,12 @@ export class ShellComponent {
   }
 
   toggleGroup(label: string) {
-    this.expandedGroupsSignal.update(g => ({ ...g, [label]: !g[label] }));
+    this.expandedGroupsSignal.update(g => {
+      const willOpen = !g[label];
+      // Accordion behavior: only one group open at a time to avoid clutter
+      if (!willOpen) return { ...g, [label]: false };
+      return { [label]: true };
+    });
   }
 
   toggleSidenav() {
@@ -178,5 +189,24 @@ export class ShellComponent {
 
   logout() {
     this.authService.logout();
+  }
+
+  toggleDarkMode() {
+    this.darkModeSignal.update(val => !val);
+    const isDark = this.darkModeSignal();
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+  }
+
+  private loadDarkModeSetting(): boolean {
+    if (typeof window === 'undefined') return false;
+    const saved = localStorage.getItem('darkMode');
+    if (saved !== null) return saved === 'true';
+    // Check system preference
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
 }

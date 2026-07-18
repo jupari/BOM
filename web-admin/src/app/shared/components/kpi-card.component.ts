@@ -1,134 +1,129 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-kpi-card',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatIconModule],
+  imports: [CommonModule, MatIconModule],
   template: `
-    <mat-card class="kpi-card">
-      <mat-card-content>
-        <div class="kpi-icon" [style.color]="color">
-          <mat-icon>{{ icon }}</mat-icon>
+    <div class="kpi-card">
+      <div class="kpi-icon" [ngClass]="'icon-wrap-' + (colorClass || 'blue')">
+        <mat-icon>{{ icon }}</mat-icon>
+      </div>
+
+      <div class="kpi-content">
+        <p class="kpi-title">{{ title }}</p>
+
+        <div class="kpi-value-section">
+          <p class="kpi-value">{{ value | number }}</p>
+          <span class="kpi-unit" *ngIf="unit">{{ unit }}</span>
         </div>
 
-        <div class="kpi-content">
-          <p class="kpi-title">{{ title }}</p>
-
-          <div class="kpi-value-section">
-            <p class="kpi-value">{{ value | number }}</p>
-            <span class="kpi-unit" *ngIf="unit">{{ unit }}</span>
-          </div>
-
-          <div class="kpi-delta" *ngIf="delta !== undefined" [class.positive]="delta > 0" [class.negative]="delta < 0" [class.neutral]="delta === 0">
+        @if (delta !== undefined) {
+          <div class="kpi-delta" [ngClass]="'delta-' + (delta > 0 ? 'positive' : delta < 0 ? 'negative' : 'neutral')">
             <mat-icon class="delta-icon">{{ delta > 0 ? 'trending_up' : delta < 0 ? 'trending_down' : 'trending_flat' }}</mat-icon>
             <span class="delta-value">{{ delta > 0 ? '+' : '' }}{{ delta }}% vs mes anterior</span>
           </div>
-        </div>
-      </mat-card-content>
-    </mat-card>
+        }
+      </div>
+    </div>
   `,
   styles: [`
     .kpi-card {
-      border-radius: 12px;
-      overflow: hidden;
-      transition: all 0.3s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      transition: all 0.15s ease;
       cursor: pointer;
 
       &:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+        border-color: var(--accent-primary);
       }
 
-      mat-card-content {
+      .kpi-icon {
         display: flex;
-        align-items: flex-start;
-        gap: 16px;
-        padding: 20px;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 11px;
+        flex-shrink: 0;
 
-        .kpi-icon {
+        mat-icon {
+          font-size: 22px;
+          width: 22px;
+          height: 22px;
+        }
+      }
+
+      .kpi-content {
+        flex: 1;
+
+        .kpi-title {
+          margin: 0;
+          font-size: 12px;
+          color: var(--text-secondary);
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .kpi-value-section {
           display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 56px;
-          height: 56px;
-          border-radius: 12px;
-          background-color: rgba(0, 0, 0, 0.05);
-          flex-shrink: 0;
+          align-items: baseline;
+          gap: 8px;
+          margin: 8px 0;
 
-          mat-icon {
-            font-size: 28px;
-            width: 28px;
-            height: 28px;
+          .kpi-value {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+          }
+
+          .kpi-unit {
+            font-size: 12px;
+            color: var(--text-secondary);
           }
         }
 
-        .kpi-content {
-          flex: 1;
+        .kpi-delta {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 6px;
+          width: fit-content;
+          margin-top: 8px;
+          font-weight: 500;
 
-          .kpi-title {
-            margin: 0;
-            font-size: 12px;
-            color: #9ca3af;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+          .delta-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
           }
 
-          .kpi-value-section {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            margin: 8px 0;
-
-            .kpi-value {
-              margin: 0;
-              font-size: 28px;
-              font-weight: 700;
-              color: #1f2937;
-            }
-
-            .kpi-unit {
-              font-size: 12px;
-              color: #9ca3af;
-            }
+          &.delta-positive {
+            background-color: var(--badge-approved-bg);
+            color: var(--badge-approved-fg);
           }
 
-          .kpi-delta {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            padding: 4px 8px;
-            border-radius: 6px;
-            width: fit-content;
+          &.delta-negative {
+            background-color: var(--badge-rejected-bg);
+            color: var(--badge-rejected-fg);
+          }
 
-            .delta-icon {
-              font-size: 16px;
-              width: 16px;
-              height: 16px;
-            }
-
-            .delta-value {
-              font-weight: 500;
-            }
-
-            &.positive {
-              background-color: #dcfce7;
-              color: #166534;
-            }
-
-            &.negative {
-              background-color: #fee2e2;
-              color: #991b1b;
-            }
-
-            &.neutral {
-              background-color: #f3f4f6;
-              color: #6b7280;
-            }
+          &.delta-neutral {
+            background-color: var(--badge-neutral-bg);
+            color: var(--badge-neutral-fg);
           }
         }
       }
@@ -141,5 +136,5 @@ export class KpiCardComponent {
   @Input() unit: string | null = null;
   @Input() delta: number | undefined = undefined;
   @Input() icon: string = 'dashboard';
-  @Input() color: string = '#1e40af';
+  @Input() colorClass: 'blue' | 'green' | 'warn' = 'blue';
 }

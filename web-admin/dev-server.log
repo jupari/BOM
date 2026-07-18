@@ -1,0 +1,139 @@
+
+> web-admin@0.0.0 start
+> ng serve
+
+ [1mPort 4200 is already in use.
+Would you like to use a different port?[22m [2m(Y/n)[22m[47G[48G[2K[1A[2K[G [1mPort 4200 is already in use.
+Would you like to use a different port?[22m [2m(Y/n)[22m y[48G[47G[2K[1A[2K[G [1mPort 4200 is already in use.
+Would you like to use a different port?[22m [36mYes[39m[44G
+[?25h[33m❯[39m Building...
+[32m✔[39m Building...
+Application bundle generation failed. [13.217 seconds]
+
+Watch mode enabled. Watching for file changes...
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [10.899 seconds]
+
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m          [2m | [22m [36m89.77 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m             [2m | [22m [36m67.19 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m               [2m | [22m  [36m9.41 kB[39m[2m | [22m
+[32mchunk-XYCHNIHB.js[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m4.90 kB[39m[2m | [22m
+[32mchunk-EVSPGG2W.js[39m  [2m | [22m[2m-[22m                  [2m | [22m  [36m1.64 kB[39m[2m | [22m
+[32mchunk-IZXQXFTB.js[39m  [2m | [22m[2m-[22m                  [2m | [22m[36m315 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m      [2m | [22m[1m173.21 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m              [2m | [22m [1mRaw size[22m
+[32mchunk-MNBPQBSP.js[39m  [2m | [22m[2mfield-tracking-page[22m[2m | [22m [36m99.25 kB[39m[2m | [22m
+[32mchunk-EZ4OBOR2.js[39m  [2m | [22m[2mdashboard-page[22m     [2m | [22m [36m84.05 kB[39m[2m | [22m
+[32mchunk-7XVVZSA3.js[39m  [2m | [22m[2mmanage-reports-page[22m[2m | [22m [36m80.83 kB[39m[2m | [22m
+[32mchunk-GTAK42XO.js[39m  [2m | [22m[2mapprovals-page[22m     [2m | [22m [36m76.13 kB[39m[2m | [22m
+[32mchunk-ALWIXU4L.js[39m  [2m | [22m[2mexpenses-page[22m      [2m | [22m [36m68.42 kB[39m[2m | [22m
+[32mchunk-6JFUWZ4J.js[39m  [2m | [22m[2mproducts-page[22m      [2m | [22m [36m62.45 kB[39m[2m | [22m
+[32mchunk-JG54PHFW.js[39m  [2m | [22m[2msurveys-page[22m       [2m | [22m [36m55.41 kB[39m[2m | [22m
+[32mchunk-LVNA5IPD.js[39m  [2m | [22m[2musers-page[22m         [2m | [22m [36m54.17 kB[39m[2m | [22m
+[32mchunk-WRYIOM5X.js[39m  [2m | [22m[2mshell-component[22m    [2m | [22m [36m40.81 kB[39m[2m | [22m
+[32mchunk-DO2KHFOK.js[39m  [2m | [22m[2morders-page[22m        [2m | [22m [36m39.16 kB[39m[2m | [22m
+[32mchunk-5HQG2NSB.js[39m  [2m | [22m[2mreports-page[22m       [2m | [22m [36m37.45 kB[39m[2m | [22m
+[32mchunk-QJRAJNKE.js[39m  [2m | [22m[2mpolicies-page[22m      [2m | [22m [36m37.08 kB[39m[2m | [22m
+[32mchunk-MNB44KRZ.js[39m  [2m | [22m[2mvisit-projects-page[22m[2m | [22m [36m36.64 kB[39m[2m | [22m
+[32mchunk-EC5JNO6J.js[39m  [2m | [22m[2minsights-page[22m      [2m | [22m [36m36.37 kB[39m[2m | [22m
+[32mchunk-YABGYSB2.js[39m  [2m | [22m[2mcategories-page[22m    [2m | [22m [36m35.51 kB[39m[2m | [22m
+[2m...and 22 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [1.509 seconds]
+
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m52388[22m/[39m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m         [2m | [22m[36m67.23 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m [36m9.41 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-ORJ3HYTA.js[39m  [2m | [22m[2mshell-component[22m[2m | [22m[36m40.76 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.748 seconds]
+
+Stylesheet update sent to client(s).
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m [36m9.41 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-RLGUU4VC.js[39m  [2m | [22m[2mshell-component[22m[2m | [22m[36m40.63 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.942 seconds]
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m [36m9.41 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-AUMNOPIJ.js[39m  [2m | [22m[2mshell-component[22m[2m | [22m[36m40.65 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.765 seconds]
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m [36m9.41 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-I4ZPV4Q2.js[39m  [2m | [22m[2mshell-component[22m[2m | [22m[36m40.75 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.683 seconds]
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m         [2m | [22m[36m67.28 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m [36m9.41 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-NXGCN65X.js[39m  [2m | [22m[2mshell-component[22m[2m | [22m[36m40.74 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.070 seconds]
+
+Stylesheet update sent to client(s).
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m         [2m | [22m[36m67.53 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m [36m9.41 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-ROMPIIRD.js[39m  [2m | [22m[2mshell-component[22m[2m | [22m[36m40.86 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.018 seconds]
+
+Stylesheet update sent to client(s).
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m67.59 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.592 seconds]
+
+Stylesheet update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m [2m | [22m[1mRaw size[22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m[2m | [22m[36m67.61 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.708 seconds]
+
+Stylesheet update sent to client(s).

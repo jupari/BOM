@@ -1,5 +1,8 @@
 @use './app/theme/app-theme' as theme;
 
+/* Import design tokens for light/dark mode support */
+@import './styles/design-tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -16,8 +19,9 @@
 html, body {
   height: 100%;
   font-family: 'Inter', 'Roboto', sans-serif;
-  background-color: #f8fafc;
-  color: #1f2937;
+  background-color: var(--app-bg);
+  color: var(--text-primary);
+  transition: background-color 0.2s, color 0.2s;
 }
 
 /* Global Input and Select Styling */
@@ -34,27 +38,27 @@ textarea {
   margin: 0 !important;
   font-size: 15px !important;
   line-height: 1.5 !important;
-  color: #1f2937 !important;
-  background-color: white !important;
-  border: 1px solid #cbd5e1 !important;
+  color: var(--text-primary) !important;
+  background-color: var(--input-bg) !important;
+  border: 1px solid var(--input-border) !important;
   border-radius: 6px !important;
   transition: all 0.2s !important;
   font-family: 'Inter', 'Roboto', sans-serif !important;
   box-sizing: border-box !important;
 
   &::placeholder {
-    color: #94a3b8 !important;
+    color: var(--text-faint) !important;
   }
 
   &:focus {
     outline: none !important;
-    border-color: #1e40af !important;
+    border-color: var(--accent-primary) !important;
     box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1) !important;
   }
 
   &:disabled {
-    background-color: #f1f5f9 !important;
-    color: #94a3b8 !important;
+    background-color: var(--hover-bg) !important;
+    color: var(--text-faint) !important;
     cursor: not-allowed !important;
   }
 }
@@ -86,12 +90,12 @@ textarea {
   mat-label {
     font-size: 14px !important;
     font-weight: 500 !important;
-    color: #475569 !important;
+    color: var(--text-secondary) !important;
   }
 
   mat-icon[matSuffix] {
     margin-right: 8px !important;
-    color: #94a3b8 !important;
+    color: var(--text-faint) !important;
   }
 }
 

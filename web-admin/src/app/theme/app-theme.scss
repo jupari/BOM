@@ -68,3 +68,180 @@ body {
 .shadow { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
 .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
 .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+
+/* Design Token-based Utilities */
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.badge-pending {
+    background-color: var(--badge-pending-bg);
+    color: var(--badge-pending-fg);
+  }
+
+  &.badge-approved {
+    background-color: var(--badge-approved-bg);
+    color: var(--badge-approved-fg);
+  }
+
+  &.badge-rejected {
+    background-color: var(--badge-rejected-bg);
+    color: var(--badge-rejected-fg);
+  }
+
+  &.badge-neutral {
+    background-color: var(--badge-neutral-bg);
+    color: var(--badge-neutral-fg);
+  }
+}
+
+/* Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--chip-inactive-border);
+  border-radius: 20px;
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 13px;
+  font-weight: 500;
+
+  &:hover {
+    background-color: var(--hover-bg);
+  }
+
+  &.chip-active {
+    background-color: var(--chip-active-bg);
+    color: white;
+    border-color: var(--chip-active-bg);
+  }
+}
+
+/* Cards */
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 20px;
+  color: var(--text-primary);
+}
+
+/* Tables */
+.table-header {
+  background-color: var(--table-header-bg);
+  border-top: 1px solid var(--row-border);
+  border-bottom: 1px solid var(--row-border);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.table-row {
+  border-top: 1px solid var(--row-border);
+  color: var(--text-primary);
+  transition: background-color 0.15s;
+
+  &:hover {
+    background-color: var(--row-hover-bg);
+  }
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--accent-primary-hover);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-approve {
+  background-color: var(--approve-btn-bg);
+  color: var(--approve-btn-fg);
+  border: none;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--approve-btn-hover);
+  }
+}
+
+.btn-reject {
+  background-color: var(--reject-btn-bg);
+  color: var(--reject-btn-fg);
+  border: 1px solid var(--reject-border);
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--reject-btn-hover);
+  }
+}
+
+/* Icon Wrappers */
+.icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+
+  &.icon-wrap-blue {
+    background-color: var(--icon-wrap-blue-bg);
+    color: var(--icon-wrap-blue-fg);
+  }
+
+  &.icon-wrap-green {
+    background-color: var(--icon-wrap-green-bg);
+    color: var(--icon-wrap-green-fg);
+  }
+
+  &.icon-wrap-warn {
+    background-color: var(--icon-wrap-warn-bg);
+    color: var(--icon-wrap-warn-fg);
+  }
+}
+
+/* Dark Mode Body Background */
+body {
+  background-color: var(--app-bg);
+  color: var(--text-primary);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* Scrollbar colors */
+:root {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}

@@ -1,59 +1,96 @@
-<div class="flex flex-col h-screen overflow-hidden">
+<div class="flex flex-col h-screen overflow-hidden" [class.dark]="darkMode()">
 
   <!-- Header -->
-  <header class="h-16 bg-gradient-to-r from-blue-700 to-blue-900 flex items-center px-4 gap-3 shadow-lg flex-shrink-0">
-    <button mat-icon-button (click)="toggleSidenav()" class="text-white">
-      <mat-icon>menu</mat-icon>
+  <header class="h-16 bg-[var(--header-bg)] border-b border-[var(--header-border)] flex items-center px-5 gap-4 flex-shrink-0">
+    <button (click)="toggleSidenav()" class="flex items-center justify-center w-9 h-9 rounded-lg border-0 bg-transparent text-[var(--text-secondary)] cursor-pointer hover:bg-[var(--hover-bg)] transition-colors">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
     </button>
 
-    <div class="flex items-center gap-2 min-w-0">
-      <svg width="28" height="28" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
-        <path d="M60 12 L102 36 L102 84 L60 108 L18 84 L18 36 Z"
-              fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.7)" stroke-width="5" stroke-linejoin="round"/>
-        <rect x="30" y="66" width="14" height="18" rx="3" fill="white" opacity="0.5"/>
-        <rect x="53" y="54" width="14" height="30" rx="3" fill="white" opacity="0.75"/>
-        <rect x="76" y="40" width="14" height="44" rx="3" fill="white"/>
-        <path d="M37 74 L60 62 L83 48" stroke="#93c5fd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="83" cy="48" r="7" fill="#93c5fd"/>
-      </svg>
-      <span class="text-white font-bold text-base truncate hidden sm:block">Business Operations Manager</span>
+    <div class="flex items-center gap-2.5 min-w-0">
+      <!-- Logo -->
+      <div class="w-8.5 h-8.5 rounded-[9px] bg-gradient-to-br from-[oklch(0.42_0.14_258)] to-[oklch(0.5_0.15_150)] flex items-center justify-center flex-shrink-0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3 L21 8 L21 16 L12 21 L3 16 L3 8 Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1.6" stroke-linejoin="round"></path>
+          <path d="M7 14 L12 11 L17 8" stroke="white" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="font-bold text-sm text-[var(--text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">Business Operations Manager</div>
+        <div class="text-xs text-[var(--text-secondary)] font-medium">Panel Administrativo</div>
+      </div>
     </div>
 
     <div class="flex-1"></div>
 
-    <div class="flex items-center gap-2">
-      <!-- Notifications -->
-      <button mat-icon-button [matBadge]="pendingCount() || null" matBadgeColor="warn" class="text-white">
-        <mat-icon>notifications</mat-icon>
+    <div class="flex items-center gap-1.5">
+      <!-- Dark Mode Toggle -->
+      <button (click)="toggleDarkMode()" class="flex items-center justify-center w-9.5 h-9.5 rounded-lg border-0 bg-transparent text-[var(--text-secondary)] cursor-pointer hover:bg-[var(--hover-bg)] transition-colors" aria-label="Toggle dark mode">
+        @if (!darkMode()) {
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"></path>
+          </svg>
+        }
+        @if (darkMode()) {
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="4"></line>
+            <line x1="12" y1="20" x2="12" y2="22"></line>
+            <line x1="4" y1="12" x2="2" y2="12"></line>
+            <line x1="22" y1="12" x2="20" y2="12"></line>
+            <line x1="19.07" y1="4.93" x2="17.66" y2="6.34"></line>
+            <line x1="6.34" y1="17.66" x2="4.93" y2="19.07"></line>
+            <line x1="19.07" y1="19.07" x2="17.66" y2="17.66"></line>
+            <line x1="6.34" y1="6.34" x2="4.93" y2="4.93"></line>
+          </svg>
+        }
       </button>
 
-      <!-- User menu — custom dropdown with fixed positioning -->
+      <!-- Notifications -->
+      <button class="flex items-center justify-center w-9.5 h-9.5 rounded-lg border-0 bg-transparent text-[var(--text-secondary)] cursor-pointer hover:bg-[var(--hover-bg)] transition-colors relative">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+        </svg>
+        @if (pendingCount() && pendingCount() > 0) {
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
+        }
+      </button>
+
+      <div class="w-px h-6 bg-[var(--divider)] mx-1"></div>
+
+      <!-- User Menu -->
       <div class="relative">
-        <button
-          (click)="toggleUserMenu()"
-          class="flex items-center gap-2 text-white px-2 py-1.5 rounded-lg hover:bg-white/10 transition-colors">
-          <mat-icon class="flex-shrink-0">account_circle</mat-icon>
-          <span class="text-sm font-medium max-w-[140px] truncate hidden md:block">
-            {{ authService.currentUser()?.name }}
-          </span>
-          <mat-icon class="text-sm flex-shrink-0 transition-transform"
-            [class.rotate-180]="userMenuOpen()">expand_more</mat-icon>
+        <button (click)="toggleUserMenu()" class="flex items-center gap-2.5 px-2 py-1 rounded-lg border-0 bg-transparent cursor-pointer hover:bg-[var(--hover-bg)] transition-colors">
+          <div class="w-7.5 h-7.5 rounded-full bg-[var(--avatar-bg)] text-[var(--avatar-fg)] flex items-center justify-center font-bold text-xs">SM</div>
+          <div class="text-left hidden md:block">
+            <div class="text-xs font-semibold text-[var(--text-primary)] leading-tight">Sofía Martínez</div>
+            <div class="text-xs text-[var(--text-secondary)] leading-tight">Administrador</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="transition-transform" [class.rotate-180]="userMenuOpen()">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
         </button>
 
         @if (userMenuOpen()) {
           <!-- Backdrop -->
-          <div class="fixed inset-0 z-[998]" (click)="closeUserMenu()"></div>
+          <div class="fixed inset-0 z-30" (click)="closeUserMenu()"></div>
           <!-- Dropdown -->
-          <div class="fixed top-14 right-4 z-[999] bg-white rounded-xl shadow-2xl border border-gray-100 min-w-[220px] overflow-hidden">
-            <div class="px-4 py-3 bg-gray-50 border-b border-gray-100">
-              <p class="text-xs text-gray-400 mb-0.5">Sesión activa</p>
-              <p class="text-sm font-semibold text-gray-800 truncate">{{ authService.currentUser()?.name }}</p>
-              <p class="text-xs text-gray-500 truncate">{{ authService.currentUser()?.email }}</p>
+          <div class="fixed top-14 right-5 z-31 bg-[var(--card-bg)] rounded-xl shadow-lg border border-[var(--card-border)] min-w-56 overflow-hidden">
+            <div class="px-4 py-3 bg-[var(--dropdown-header-bg)] border-b border-[var(--card-border)]">
+              <p class="text-xs text-[var(--text-secondary)] mb-0.5">Sesión activa</p>
+              <p class="text-sm font-semibold text-[var(--text-primary)]">{{ authService.currentUser()?.name }}</p>
+              <p class="text-xs text-[var(--text-secondary)]">{{ authService.currentUser()?.email }}</p>
             </div>
-            <button
-              (click)="logout()"
-              class="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium">
-              <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">logout</mat-icon>
+            <button (click)="logout()" class="w-full flex items-center gap-3 px-4 py-3 border-0 bg-transparent text-[var(--danger-text)] font-semibold text-xs cursor-pointer hover:bg-[var(--danger-hover-bg)] transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
               Cerrar sesión
             </button>
           </div>
@@ -63,79 +100,81 @@
 
     <!-- SignalR indicator -->
     <div [class]="signalrConnected()
-      ? 'w-2.5 h-2.5 bg-green-400 rounded-full flex-shrink-0'
-      : 'w-2.5 h-2.5 bg-red-400 rounded-full animate-pulse flex-shrink-0'">
+      ? 'w-2.5 h-2.5 bg-green-500 rounded-full flex-shrink-0 ml-2'
+      : 'w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse flex-shrink-0 ml-2'">
     </div>
   </header>
 
   <!-- Body -->
   <div class="flex flex-1 overflow-hidden">
 
-    <!-- Sidenav -->
-    <nav [class]="sidenavOpen()
-      ? 'w-64 bg-white border-r border-slate-200 overflow-y-auto flex-shrink-0 transition-all duration-200'
-      : 'w-0 overflow-hidden flex-shrink-0 transition-all duration-200'">
-      <ul class="list-none m-0 p-3 space-y-0.5 min-w-[240px]">
+    <!-- Sidebar -->
+    <nav [style.width]="sidenavOpen() ? '250px' : '0'"
+         class="bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] overflow-y-auto overflow-x-hidden flex-shrink-0 transition-all duration-[180ms] ease-in-out">
+      <div class="flex flex-col gap-1 p-3 min-w-[250px]">
+
+        <button [routerLink]="'/dashboard'"
+                routerLinkActive="bg-[var(--nav-active-bg)] !text-[var(--nav-active-color)] font-bold"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg border-0 bg-transparent text-[var(--nav-inactive-color)] cursor-pointer hover:bg-[var(--hover-bg)] transition-colors font-medium text-sm">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          Dashboard
+        </button>
+
+        <div class="h-2"></div>
 
         @for (entry of filteredNavEntries(); track entry.label) {
-
           @if (entry.type === 'item') {
-            <!-- Simple nav item -->
-            <li>
-              <a [routerLink]="entry.route"
-                 routerLinkActive="bg-blue-50 !text-blue-700 font-semibold"
-                 [routerLinkActiveOptions]="{ exact: $any(entry).exact ?? false }"
-                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 no-underline font-medium text-sm transition-colors duration-150 hover:bg-slate-100 hover:text-slate-800">
-                <mat-icon class="flex-shrink-0 !text-[20px] !w-5 !h-5 !leading-5">{{ entry.icon }}</mat-icon>
-                <span class="truncate">{{ entry.label }}</span>
-              </a>
-            </li>
-
+            <a [routerLink]="entry.route"
+               routerLinkActive="bg-[var(--nav-active-bg)] !text-[var(--nav-active-color)] font-bold"
+               [routerLinkActiveOptions]="{ exact: $any(entry).exact ?? false }"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--nav-inactive-color)] no-underline font-medium text-sm transition-colors hover:bg-[var(--hover-bg)]">
+              <mat-icon class="!text-[19px] !w-[19px] !h-[19px] !leading-[19px] flex-shrink-0">{{ entry.icon }}</mat-icon>
+              <span class="truncate">{{ entry.label }}</span>
+            </a>
           } @else {
             <!-- Collapsible group -->
-            <li>
-              <button
-                (click)="toggleGroup(entry.label)"
-                [class]="isGroupActive(entry)
-                  ? 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-blue-700 bg-blue-50/60 font-semibold text-sm transition-colors duration-150 hover:bg-blue-50 cursor-pointer border-0'
-                  : 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 bg-transparent font-medium text-sm transition-colors duration-150 hover:bg-slate-100 hover:text-slate-800 cursor-pointer border-0'">
-                <mat-icon class="flex-shrink-0 !text-[20px] !w-5 !h-5 !leading-5">{{ entry.icon }}</mat-icon>
-                <span class="truncate flex-1 text-left">{{ entry.label }}</span>
-                <mat-icon
-                  class="!text-[18px] !w-[18px] !h-[18px] !leading-[18px] flex-shrink-0 transition-transform duration-200"
-                  [class.rotate-180]="isGroupExpanded(entry.label)">
-                  expand_more
-                </mat-icon>
-              </button>
+            <button (click)="toggleGroup(entry.label)"
+                    [class]="isGroupActive(entry)
+                      ? 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--nav-active-color)] bg-[var(--group-active-bg)] font-bold text-sm transition-colors hover:bg-[var(--group-active-bg)] border-0 cursor-pointer'
+                      : 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--nav-inactive-color)] bg-transparent font-medium text-sm transition-colors hover:bg-[var(--hover-bg)] border-0 cursor-pointer'">
+              <mat-icon class="!text-[19px] !w-[19px] !h-[19px] !leading-[19px] flex-shrink-0">{{ entry.icon }}</mat-icon>
+              <span class="truncate flex-1 text-left">{{ entry.label }}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 transition-transform duration-200" [class.rotate-180]="isGroupExpanded(entry.label)">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
 
-              <!-- Submenu children -->
-              <div
-                class="overflow-hidden transition-all duration-200 ease-in-out"
-                [style.max-height]="isGroupExpanded(entry.label) ? '500px' : '0px'"
-                [style.opacity]="isGroupExpanded(entry.label) ? '1' : '0'">
-                <ul class="list-none m-0 mt-1 ml-4 pl-3 border-l-2 border-blue-100 space-y-0.5 pb-1">
+            <!-- Submenu children: CSS grid 0fr/1fr trick animates to real content height, no fixed max-height guesswork -->
+            <div class="grid transition-[grid-template-rows] duration-200 ease-in-out"
+                 [style.grid-template-rows]="isGroupExpanded(entry.label) ? '1fr' : '0fr'">
+              <div class="overflow-hidden min-h-0">
+                <div class="flex flex-col gap-1 ml-0.5 pl-3 border-l-2 border-[var(--divider)] py-1.5">
                   @for (child of $any(entry).children; track child.route) {
-                    <li>
-                      <a [routerLink]="child.route"
-                         routerLinkActive="bg-blue-50 !text-blue-700 font-semibold"
-                         [routerLinkActiveOptions]="{ exact: false }"
-                         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 no-underline font-medium text-sm transition-colors duration-150 hover:bg-slate-100 hover:text-slate-800">
-                        <mat-icon class="flex-shrink-0 !text-[18px] !w-[18px] !h-[18px] !leading-[18px]">{{ child.icon }}</mat-icon>
-                        <span class="truncate">{{ child.label }}</span>
-                      </a>
-                    </li>
+                    <a [routerLink]="child.route"
+                       routerLinkActive="bg-[var(--nav-active-bg)] !text-[var(--nav-active-color)] font-bold"
+                       [routerLinkActiveOptions]="{ exact: false }"
+                       class="flex items-center gap-3 px-3 py-2 rounded-lg text-[var(--nav-inactive-color)] no-underline font-medium text-sm transition-colors hover:bg-[var(--hover-bg)]">
+                      <mat-icon class="!text-[18px] !w-[18px] !h-[18px] !leading-[18px] flex-shrink-0">{{ child.icon }}</mat-icon>
+                      <span class="truncate text-xs">{{ child.label }}</span>
+                    </a>
                   }
-                </ul>
+                </div>
               </div>
-            </li>
+            </div>
           }
         }
 
-      </ul>
+      </div>
     </nav>
 
     <!-- Main content -->
-    <main class="flex-1 overflow-y-auto bg-slate-50 p-6">
+    <main class="flex-1 overflow-y-auto bg-[var(--app-bg)] p-7">
       <router-outlet></router-outlet>
     </main>
 

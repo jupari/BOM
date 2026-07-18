@@ -48,6 +48,7 @@ export class DashboardPage {
   currentUser = this.authService.currentUser;
 
   kpiCards: any[] = [];
+  todayLabel: string = this.formatDate(new Date());
 
   constructor() {
     effect(() => {
@@ -138,7 +139,7 @@ export class DashboardPage {
         unit: 'reportes',
         delta: undefined,
         icon: 'pending_actions',
-        color: '#0284c7'
+        colorClass: 'warn'
       },
       {
         title: 'Aprobados Este Mes',
@@ -146,7 +147,7 @@ export class DashboardPage {
         unit: 'reportes',
         delta: undefined,
         icon: 'verified_user',
-        color: '#16a34a'
+        colorClass: 'green'
       },
       {
         title: 'Total Este Mes',
@@ -154,7 +155,7 @@ export class DashboardPage {
         unit: 'COP',
         delta: undefined,
         icon: 'account_balance',
-        color: '#1e40af'
+        colorClass: 'blue'
       },
       {
         title: 'Rechazados Este Mes',
@@ -162,9 +163,18 @@ export class DashboardPage {
         unit: 'reportes',
         delta: undefined,
         icon: 'cancel',
-        color: '#dc2626'
+        colorClass: 'warn'
       }
     ];
+  }
+
+  private formatDate(date: Date): string {
+    const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const dayName = days[date.getDay()];
+    const day = date.getDate();
+    const monthName = months[date.getMonth()];
+    return `${dayName}, ${day} de ${monthName}`;
   }
 
   refreshData() {
