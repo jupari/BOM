@@ -3,6 +3,12 @@ import { authGuard, noAuthGuard, roleGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 'auth/change-password',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/auth/change-password/change-password.page').then(m => m.ChangePasswordPage)
+  },
+  {
     path: 'splash',
     loadComponent: () =>
       import('./features/auth/splash/splash.page').then(m => m.SplashPage)
@@ -74,6 +80,24 @@ export const routes: Routes = [
           import('./features/users/users.page').then(m => m.UsersPage)
       },
       {
+        path: 'security-policy',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/security-policy/security-policy.page').then(m => m.SecurityPolicyPage)
+      },
+      {
+        path: 'audit-logs',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/audit-logs/audit-logs.page').then(m => m.AuditLogsPage)
+      },
+      {
+        path: 'role-permissions',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/role-permissions/role-permissions.page').then(m => m.RolePermissionsPage)
+      },
+      {
         path: 'customers',
         canActivate: [roleGuard(['ADMIN', 'APPROVER'])],
         loadComponent: () =>
@@ -128,6 +152,11 @@ export const routes: Routes = [
           import('./features/insights/insights.page').then(m => m.InsightsPage)
       }
     ]
+  },
+  {
+    path: 'auth/forbidden',
+    loadComponent: () =>
+      import('./features/auth/forbidden/forbidden.page').then(m => m.ForbiddenPage)
   },
   {
     path: '',

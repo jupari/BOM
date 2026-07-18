@@ -21,12 +21,17 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         const refreshToken = authService.getRefreshToken();
         if (refreshToken) {
           return authService.refreshAccessToken()!.pipe(
-            switchMap(response => {
-              authService.setAuthTokens(response);
+            switchMap(outcome => {
+              if (outcome.kind !== 'success') {
+                authService.logout();
+                return throwError(() => error);
+              }
+
+              authService.setAuthTokens(outcome.response);
 
               const newReq = req.clone({
                 setHeaders: {
-                  Authorization: `Bearer ${response.accessToken}`
+                  Authorization: `Bearer ${outcome.response.accessToken}`
                 }
               });
 

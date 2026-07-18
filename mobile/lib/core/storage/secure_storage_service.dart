@@ -1,9 +1,11 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:uuid/uuid.dart';
 
 class SecureStorageService {
   static const String _tokenKey = 'auth_token';
   static const String _refreshTokenKey = 'refresh_token';
   static const String _userKey = 'current_user';
+  static const String _deviceIdKey = 'device_id';
 
   final _storage = const FlutterSecureStorage();
 
@@ -37,6 +39,17 @@ class SecureStorageService {
 
   Future<void> setUser(String userJson) async {
     await _storage.write(key: _userKey, value: userJson);
+  }
+
+  // El identificador de dispositivo persiste entre logout/login: identifica
+  // el "único celular" vinculado al usuario, no la sesión.
+  Future<String> getOrCreateDeviceId() async {
+    var id = await _storage.read(key: _deviceIdKey);
+    if (id == null) {
+      id = const Uuid().v4();
+      await _storage.write(key: _deviceIdKey, value: id);
+    }
+    return id;
   }
 
   Future<void> clearAll() async {

@@ -4,6 +4,22 @@ import '../../../core/models/user_model.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/secure_storage_service.dart';
 
+class LoginResult {
+  final UserModel? user;
+  final String? challengeId;
+  final String? email;
+  final bool mustChangePassword;
+
+  const LoginResult({
+    this.user,
+    this.challengeId,
+    this.email,
+    this.mustChangePassword = false,
+  });
+
+  bool get requiresTwoFactor => challengeId != null;
+}
+
 class AuthRepository {
   final DioClient _dioClient;
   final SecureStorageService _secureStorage;
@@ -14,32 +30,88 @@ class AuthRepository {
   })  : _dioClient = dioClient,
         _secureStorage = secureStorage;
 
-  Future<UserModel> login({
+  Future<LoginResult> login({
     required String email,
     required String password,
   }) async {
     try {
+      final deviceId = await _secureStorage.getOrCreateDeviceId();
+
       final response = await _dioClient.post<Map<String, dynamic>>(
         '/auth/login',
         data: {
           'email': email,
           'password': password,
+          'deviceId': deviceId,
+          'clientType': 'mobile',
         },
       );
 
-      final token = response['accessToken'] as String;
-      final refreshToken = response['refreshToken'] as String;
+      if (response['requiresTwoFactor'] == true) {
+        return LoginResult(
+          challengeId: response['challengeId'] as String,
+          email: response['email'] as String?,
+        );
+      }
 
-      // Parse and save user
-      final user = UserModel.fromJson(response);
-      await _secureStorage.setToken(token);
-      await _secureStorage.setRefreshToken(refreshToken);
-      await _secureStorage.setUser(jsonEncode(response));
-
-      return user;
+      return await _persistAuthResponse(response);
     } on DioException catch (e) {
       throw _handleDioException(e);
     }
+  }
+
+  Future<LoginResult> verifyTwoFactor({
+    required String challengeId,
+    required String code,
+  }) async {
+    try {
+      final deviceId = await _secureStorage.getOrCreateDeviceId();
+
+      final response = await _dioClient.post<Map<String, dynamic>>(
+        '/auth/verify-2fa',
+        data: {
+          'challengeId': challengeId,
+          'code': code,
+          'deviceId': deviceId,
+        },
+      );
+
+      return await _persistAuthResponse(response);
+    } on DioException catch (e) {
+      throw _handleDioException(e);
+    }
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await _dioClient.post<void>(
+        '/auth/change-password',
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+        },
+      );
+    } on DioException catch (e) {
+      throw _handleDioException(e);
+    }
+  }
+
+  Future<LoginResult> _persistAuthResponse(Map<String, dynamic> response) async {
+    final token = response['accessToken'] as String;
+    final refreshToken = response['refreshToken'] as String;
+
+    final user = UserModel.fromJson(response);
+    await _secureStorage.setToken(token);
+    await _secureStorage.setRefreshToken(refreshToken);
+    await _secureStorage.setUser(jsonEncode(response));
+
+    return LoginResult(
+      user: user,
+      mustChangePassword: response['mustChangePassword'] == true,
+    );
   }
 
   Future<UserModel?> getStoredUser() async {
@@ -85,9 +157,11 @@ class AuthRepository {
       final refreshToken = await _secureStorage.getRefreshToken();
       if (refreshToken == null) return null;
 
+      final deviceId = await _secureStorage.getOrCreateDeviceId();
+
       final response = await _dioClient.post<Map<String, dynamic>>(
         '/auth/refresh',
-        data: {'refreshToken': refreshToken},
+        data: {'refreshToken': refreshToken, 'deviceId': deviceId},
       );
 
       final newToken = response['accessToken'] as String;

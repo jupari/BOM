@@ -779,6 +779,179 @@ public class AdminController : ControllerBase
         }
     }
 
+    // ── Security Policy ──────────────────────────────────────────────────────
+
+    [HttpGet("security-policy")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SecurityPolicyResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetSecurityPolicy()
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var query = new GetSecurityPolicyQuery { CompanyId = admin.CompanyId };
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting security policy");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPut("security-policy")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SecurityPolicyResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> UpdateSecurityPolicy([FromBody] UpdateSecurityPolicyRequest request)
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var command = new UpdateSecurityPolicyCommand
+            {
+                CompanyId = admin.CompanyId,
+                AdminId = admin.Id,
+                AdminEmail = admin.Email,
+                PasswordMinLength = request.PasswordMinLength,
+                RequireUppercase = request.RequireUppercase,
+                RequireLowercase = request.RequireLowercase,
+                RequireDigit = request.RequireDigit,
+                RequireSpecialChar = request.RequireSpecialChar,
+                PasswordExpirationDays = request.PasswordExpirationDays,
+                AccessTokenMinutes = request.AccessTokenMinutes,
+                RefreshTokenDays = request.RefreshTokenDays,
+                TwoFactorMode = request.TwoFactorMode,
+                OtpExpirationMinutes = request.OtpExpirationMinutes,
+                SingleDeviceEnforced = request.SingleDeviceEnforced
+            };
+
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to update security policy");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating security policy");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    // ── Audit Logs ───────────────────────────────────────────────────────────
+
+    [HttpGet("audit-logs")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<AuditLogResponse>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetAuditLogs(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] string? action = null,
+        [FromQuery] DateTime? from = null,
+        [FromQuery] DateTime? to = null)
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var query = new GetAuditLogsQuery
+            {
+                CompanyId = admin.CompanyId,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                Action = action,
+                From = from,
+                To = to
+            };
+
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting audit logs");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPost("users/{userId}/reset-device")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UserManagementResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> ResetUserDevice(Guid userId)
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var command = new ResetUserDeviceCommand { UserId = userId, CompanyId = admin.CompanyId };
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to reset user device");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error resetting user device");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPost("users/{userId}/reset-password")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UserManagementResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> ResetUserPassword(Guid userId)
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var command = new ResetUserPasswordCommand { UserId = userId, CompanyId = admin.CompanyId };
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to reset user password");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error resetting user password");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
     [HttpPut("users/{userId}/deactivate")]
     [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UserManagementResponse))]
@@ -809,6 +982,63 @@ public class AdminController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deactivating user");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    // ── Role Permissions ─────────────────────────────────────────────────────
+
+    [HttpGet("role-permissions")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RolePermissionsResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetRolePermissions()
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var query = new GetRolePermissionsQuery(admin.CompanyId);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting role permissions");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPatch("role-permissions")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RolePermissionDto))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> UpdateRolePermission([FromBody] UpdateRolePermissionRequest request)
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            if (!Enum.TryParse<UserRole>(request.Role, true, out var role))
+                return BadRequest(new { error = "Invalid role" });
+
+            if (string.IsNullOrWhiteSpace(request.Section))
+                return BadRequest(new { error = "Section is required" });
+
+            var command = new UpdateRolePermissionCommand(admin.CompanyId, role, request.Section, request.IsEnabled);
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating role permission");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
         }
     }

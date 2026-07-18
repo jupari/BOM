@@ -9,10 +9,12 @@ namespace ExpenseManager.Application.Features.Admin.Handlers;
 public class UpdateUserRoleCommandHandler : IRequestHandler<UpdateUserRoleCommand, UserManagementResponse>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
-    public UpdateUserRoleCommandHandler(IUnitOfWork unitOfWork)
+    public UpdateUserRoleCommandHandler(IUnitOfWork unitOfWork, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     public async Task<UserManagementResponse> Handle(UpdateUserRoleCommand request, CancellationToken cancellationToken)
@@ -33,9 +35,14 @@ public class UpdateUserRoleCommandHandler : IRequestHandler<UpdateUserRoleComman
             throw new InvalidOperationException($"Invalid role. Must be one of: Employee, Approver, Admin");
         }
 
+        var previousRole = user.Role.ToString();
         user.Role = roleEnum;
         _unitOfWork.Users.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _auditService.LogAsync(user.CompanyId, user.Id, user.Email, "RoleChanged",
+            entityType: "User", entityId: user.Id,
+            details: $"{previousRole} -> {user.Role}", cancellationToken: cancellationToken);
 
         return new UserManagementResponse
         {

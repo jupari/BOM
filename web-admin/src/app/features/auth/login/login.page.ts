@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { AuthService } from '../../../core/auth/auth.service';
 import { catchError, finalize, throwError } from 'rxjs';
+import { AuthService, TwoFactorChallenge } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -18,11 +18,16 @@ import { catchError, finalize, throwError } from 'rxjs';
 })
 export class LoginPage {
   loginForm: FormGroup;
+  otpForm: FormGroup;
   private loadingSignal = signal(false);
   private errorSignal = signal<string | null>(null);
+  private stepSignal = signal<'credentials' | 'otp'>('credentials');
+  private challengeSignal = signal<TwoFactorChallenge | null>(null);
 
   loading = this.loadingSignal.asReadonly();
   error = this.errorSignal.asReadonly();
+  step = this.stepSignal.asReadonly();
+  challenge = this.challengeSignal.asReadonly();
 
   constructor(
     private fb: FormBuilder,
@@ -33,6 +38,10 @@ export class LoginPage {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(8)]]
+    });
+
+    this.otpForm = this.fb.group({
+      code: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
     });
   }
 
@@ -51,9 +60,8 @@ export class LoginPage {
       .pipe(
         finalize(() => this.loadingSignal.set(false)),
         catchError(error => {
-          console.error('Login error:', error);
           const errorMessage =
-            error.error?.message || 'Error al iniciar sesión. Verifique sus credenciales.';
+            error.error?.error || 'Error al iniciar sesión. Verifique sus credenciales.';
           this.errorSignal.set(errorMessage);
           this.snackBar.open(errorMessage, 'Cerrar', {
             duration: 5000,
@@ -63,22 +71,70 @@ export class LoginPage {
         })
       )
       .subscribe({
-        next: (response) => {
-          console.log('Login successful:', response);
-          this.authService.setAuthTokens(response);
-          this.snackBar.open('¡Bienvenido!', 'Ok', {
-            duration: 2000,
-            panelClass: ['success-snackbar']
-          });
-          // Navega después de un pequeño delay para que el snackbar se vea
-          setTimeout(() => {
-            this.router.navigate(['/dashboard']);
-          }, 500);
+        next: (outcome) => {
+          if (outcome.kind === 'twoFactorRequired') {
+            this.challengeSignal.set(outcome.challenge);
+            this.stepSignal.set('otp');
+            return;
+          }
+
+          this.completeLogin(outcome.response.accessToken, outcome.response.mustChangePassword, outcome.response);
         },
-        error: (err) => {
-          console.error('Unexpected error:', err);
-        }
+        error: () => {}
       });
+  }
+
+  verifyCode() {
+    if (this.otpForm.invalid) {
+      return;
+    }
+
+    const challenge = this.challengeSignal();
+    if (!challenge) return;
+
+    this.loadingSignal.set(true);
+    this.errorSignal.set(null);
+
+    this.authService
+      .verifyTwoFactor(challenge.challengeId, this.otpForm.value.code)
+      .pipe(
+        finalize(() => this.loadingSignal.set(false)),
+        catchError(error => {
+          const errorMessage = error.error?.error || 'Código inválido o expirado';
+          this.errorSignal.set(errorMessage);
+          this.snackBar.open(errorMessage, 'Cerrar', {
+            duration: 5000,
+            panelClass: ['error-snackbar']
+          });
+          return throwError(() => error);
+        })
+      )
+      .subscribe({
+        next: (outcome) => {
+          if (outcome.kind === 'success') {
+            this.completeLogin(outcome.response.accessToken, outcome.response.mustChangePassword, outcome.response);
+          }
+        },
+        error: () => {}
+      });
+  }
+
+  private completeLogin(_token: string, mustChangePassword: boolean, response: Parameters<AuthService['setAuthTokens']>[0]) {
+    this.authService.setAuthTokens(response);
+    this.snackBar.open('¡Bienvenido!', 'Ok', {
+      duration: 2000,
+      panelClass: ['success-snackbar']
+    });
+
+    setTimeout(() => {
+      this.router.navigate([mustChangePassword ? '/auth/change-password' : '/dashboard']);
+    }, 500);
+  }
+
+  backToCredentials() {
+    this.stepSignal.set('credentials');
+    this.challengeSignal.set(null);
+    this.errorSignal.set(null);
   }
 
   getEmailError(): string {

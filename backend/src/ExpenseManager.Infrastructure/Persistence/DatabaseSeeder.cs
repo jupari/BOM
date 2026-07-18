@@ -51,6 +51,12 @@ public static class DatabaseSeeder
         context.Users.AddRange(admin, fieldAgent);
         await context.SaveChangesAsync();
 
+        // Seed default role permissions for all web-admin sections
+        var rolePermissions = ExpenseManager.Application.Features.Admin.Handlers.GetRolePermissionsQueryHandler
+            .BuildDefaults(company.Id);
+        context.RolePermissions.AddRange(rolePermissions);
+        await context.SaveChangesAsync();
+
         var categoryA = new ProductCategory { Id = Guid.NewGuid(), Name = "Categoría A", CompanyId = company.Id, IsActive = true, CreatedAt = DateTime.UtcNow };
         var categoryB = new ProductCategory { Id = Guid.NewGuid(), Name = "Categoría B", CompanyId = company.Id, IsActive = true, CreatedAt = DateTime.UtcNow };
         context.ProductCategories.AddRange(categoryA, categoryB);

@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using ExpenseManager.Application.Features.Auth.Commands;
 using ExpenseManager.Application.DTOs.Auth;
 
@@ -17,6 +18,16 @@ public class AuthController : ControllerBase
     {
         _mediator = mediator;
         _logger = logger;
+    }
+
+    private Guid GetUserId()
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdClaim, out var userId))
+        {
+            throw new InvalidOperationException("Invalid user ID in token");
+        }
+        return userId;
     }
 
     [HttpPost("register")]
@@ -61,7 +72,9 @@ public class AuthController : ControllerBase
             var command = new LoginCommand
             {
                 Email = request.Email,
-                Password = request.Password
+                Password = request.Password,
+                DeviceId = request.DeviceId,
+                ClientType = request.ClientType
             };
 
             var result = await _mediator.Send(command);
@@ -89,7 +102,8 @@ public class AuthController : ControllerBase
         {
             var command = new RefreshTokenCommand
             {
-                RefreshToken = request.RefreshToken
+                RefreshToken = request.RefreshToken,
+                DeviceId = request.DeviceId
             };
 
             var result = await _mediator.Send(command);
@@ -104,6 +118,66 @@ public class AuthController : ControllerBase
         {
             _logger.LogError(ex, "Token refresh error");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred during token refresh" });
+        }
+    }
+
+    [HttpPost("verify-2fa")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(AuthResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Verify2FA([FromBody] Verify2FARequest request)
+    {
+        try
+        {
+            var command = new Verify2FACommand
+            {
+                ChallengeId = request.ChallengeId,
+                Code = request.Code,
+                DeviceId = request.DeviceId
+            };
+
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "2FA verification failed");
+            return Unauthorized(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "2FA verification error");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred during verification" });
+        }
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(AuthResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        try
+        {
+            var command = new ChangePasswordCommand
+            {
+                UserId = GetUserId(),
+                CurrentPassword = request.CurrentPassword,
+                NewPassword = request.NewPassword
+            };
+
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Password change failed");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Password change error");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred while changing password" });
         }
     }
 }

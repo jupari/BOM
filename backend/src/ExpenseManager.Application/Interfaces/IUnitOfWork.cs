@@ -24,6 +24,10 @@ public interface IUnitOfWork : IDisposable
     ISurveyResponseRepository SurveyResponses { get; }
     IUserGroupRepository UserGroups { get; }
     IExpenseCategoriesRepository ExpenseCategories { get; }
+    ISecurityPolicyRepository SecurityPolicies { get; }
+    IEmailOtpRepository EmailOtpCodes { get; }
+    IAuditLogRepository AuditLogs { get; }
+    IRolePermissionRepository RolePermissions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/otp_verification_page.dart';
+import '../../features/auth/presentation/pages/change_password_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/expenses/presentation/pages/add_expense_page.dart';
 import '../../features/field_menu/presentation/pages/field_menu_page.dart';
@@ -33,6 +35,22 @@ class AppRouter {
         path: '/login',
         name: 'login',
         builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: '/otp-verification',
+        name: 'otp-verification',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return OtpVerificationPage(
+            challengeId: extra['challengeId'] as String,
+            email: extra['email'] as String? ?? '',
+          );
+        },
+      ),
+      GoRoute(
+        path: '/change-password',
+        name: 'change-password',
+        builder: (context, state) => const ChangePasswordPage(),
       ),
       GoRoute(
         path: '/home',

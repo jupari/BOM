@@ -149,7 +149,8 @@ class AuthInterceptor extends Interceptor {
     final path = err.requestOptions.path;
     final isAuthEndpoint = path.contains('/auth/login') ||
         path.contains('/auth/refresh') ||
-        path.contains('/auth/register');
+        path.contains('/auth/register') ||
+        path.contains('/auth/verify-2fa');
 
     if (err.response?.statusCode == 401 && !isAuthEndpoint) {
       final refreshed = await _refreshAndRetry();

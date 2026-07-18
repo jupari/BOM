@@ -39,6 +39,10 @@ public class ExpenseManagerDbContext : DbContext
     public DbSet<UserGroup> UserGroups { get; set; }
     public DbSet<UserGroupMember> UserGroupMembers { get; set; }
     public DbSet<ExpenseCategory> ExpenseCategories { get; set; }
+    public DbSet<SecurityPolicy> SecurityPolicies { get; set; }
+    public DbSet<EmailOtpCode> EmailOtpCodes { get; set; }
+    public DbSet<AuditLog> AuditLogs { get; set; }
+    public DbSet<RolePermission> RolePermissions { get; set; }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -63,6 +67,7 @@ public class ExpenseManagerDbContext : DbContext
             entity.Property(e => e.Email).IsRequired().HasMaxLength(256);
             entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
             entity.Property(e => e.PasswordHash).IsRequired();
+            entity.Property(e => e.DeviceId).HasMaxLength(200);
             entity.HasIndex(e => e.Email).IsUnique();
             entity.HasOne(e => e.Company)
                 .WithMany(c => c.Users)
@@ -483,6 +488,45 @@ public class ExpenseManagerDbContext : DbContext
             entity.HasIndex(e => new { e.CompanyId, e.Sku }).IsUnique();
             entity.HasIndex(e => new { e.CompanyId, e.IsActive });
             entity.HasIndex(e => new { e.CompanyId, e.CategoryId });
+        });
+
+        // SecurityPolicy configuration
+        modelBuilder.Entity<SecurityPolicy>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasOne(e => e.Company).WithMany().HasForeignKey(e => e.CompanyId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(e => e.CompanyId).IsUnique();
+        });
+
+        // EmailOtpCode configuration
+        modelBuilder.Entity<EmailOtpCode>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.CodeHash).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.PendingDeviceId).HasMaxLength(200);
+            entity.HasOne(e => e.User).WithMany(u => u.OtpCodes).HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(e => new { e.UserId, e.Purpose, e.ExpiresAt });
+        });
+
+        // AuditLog configuration
+        modelBuilder.Entity<AuditLog>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Action).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.UserEmail).HasMaxLength(256);
+            entity.Property(e => e.EntityType).HasMaxLength(100);
+            entity.Property(e => e.IpAddress).HasMaxLength(64);
+            entity.HasIndex(e => new { e.CompanyId, e.CreatedAt });
+            entity.HasIndex(e => new { e.CompanyId, e.Action });
+        });
+
+        // RolePermission configuration
+        modelBuilder.Entity<RolePermission>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Section).IsRequired().HasMaxLength(100);
+            entity.HasOne(e => e.Company).WithMany().HasForeignKey(e => e.CompanyId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(e => new { e.CompanyId, e.Role, e.Section }).IsUnique();
         });
     }
 }

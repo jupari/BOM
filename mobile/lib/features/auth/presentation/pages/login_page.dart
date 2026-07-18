@@ -55,6 +55,13 @@ class _LoginPageState extends State<LoginPage> {
       listener: (context, state) {
         if (state is AuthSuccess) {
           context.goNamed(resolveInitialRoute(state.user.enabledModules));
+        } else if (state is AuthRequiresTwoFactor) {
+          context.pushNamed('otp-verification', extra: {
+            'challengeId': state.challengeId,
+            'email': state.email,
+          });
+        } else if (state is AuthMustChangePassword) {
+          context.goNamed('change-password');
         } else if (state is AuthError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

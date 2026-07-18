@@ -58,7 +58,7 @@
                     class="px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                   >
                     @for (role of roles; track role.value) {
-                      <option [value]="role.value">{{ role.label }}</option>
+                      <option [value]="role.value" [selected]="role.value === user.role">{{ role.label }}</option>
                     }
                   </select>
                 </td>
@@ -98,9 +98,20 @@
                 </td>
 
                 <!-- Actions -->
-                <td class="px-6 py-4 text-center">
-                  <button class="text-slate-500 cursor-not-allowed text-sm" disabled title="Más opciones">
-                    ⋮
+                <td class="px-6 py-4 text-center space-x-2 whitespace-nowrap">
+                  <button
+                    (click)="resetDevice(user)"
+                    class="text-amber-600 hover:text-amber-800 font-medium text-sm inline-block"
+                    title="Desvincular dispositivo móvil"
+                  >
+                    📱✕
+                  </button>
+                  <button
+                    (click)="resetPassword(user)"
+                    class="text-blue-600 hover:text-blue-800 font-medium text-sm inline-block"
+                    title="Restablecer contraseña"
+                  >
+                    🔑
                   </button>
                 </td>
               </tr>

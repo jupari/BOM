@@ -169,6 +169,36 @@ export class UsersPage {
     });
   }
 
+  resetDevice(user: User) {
+    if (!confirm(`¿Desvincular el dispositivo móvil de ${user.name}? Deberá volver a verificarse por email en su próximo inicio de sesión.`)) {
+      return;
+    }
+
+    this.usersService.resetDevice(user.id).subscribe({
+      next: () => {
+        this.snackBar.open('Dispositivo desvinculado', 'Ok', { duration: 3000 });
+      },
+      error: () => {
+        this.snackBar.open('Error al desvincular el dispositivo', 'Cerrar', { duration: 5000 });
+      }
+    });
+  }
+
+  resetPassword(user: User) {
+    if (!confirm(`¿Restablecer la contraseña de ${user.name}? Se le enviará una contraseña temporal por email.`)) {
+      return;
+    }
+
+    this.usersService.resetPassword(user.id).subscribe({
+      next: () => {
+        this.snackBar.open('Contraseña restablecida y enviada por email', 'Ok', { duration: 3000 });
+      },
+      error: () => {
+        this.snackBar.open('Error al restablecer la contraseña', 'Cerrar', { duration: 5000 });
+      }
+    });
+  }
+
   openInviteDialog() {
     this.showInviteDialogSignal.set(true);
   }

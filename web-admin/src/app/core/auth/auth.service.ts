@@ -12,6 +12,7 @@ export interface LoginRequest {
 export interface LoginResponse {
   accessToken: string;
   refreshToken: string;
+  mustChangePassword: boolean;
   user: {
     id: string;
     name: string;
@@ -21,6 +22,15 @@ export interface LoginResponse {
   };
 }
 
+export interface TwoFactorChallenge {
+  challengeId: string;
+  email: string;
+}
+
+export type LoginOutcome =
+  | { kind: 'success'; response: LoginResponse }
+  | { kind: 'twoFactorRequired'; challenge: TwoFactorChallenge };
+
 // Formato que retorna el backend
 export interface BackendLoginResponse {
   userId: string;
@@ -29,6 +39,9 @@ export interface BackendLoginResponse {
   role: string;
   accessToken: string;
   refreshToken: string;
+  requiresTwoFactor: boolean;
+  challengeId: string | null;
+  mustChangePassword: boolean;
 }
 
 export interface User {
@@ -47,6 +60,7 @@ export class AuthService {
   private readonly accessTokenKey = 'access_token';
   private readonly refreshTokenKey = 'refresh_token';
   private readonly userKey = 'user';
+  private readonly deviceIdKey = 'device_id';
 
   private currentUserSignal = signal<User | null>(this.loadUserFromStorage());
   private accessTokenSignal = signal<string | null>(this.loadTokenFromStorage());
@@ -58,21 +72,52 @@ export class AuthService {
   constructor(private http: HttpClient, private router: Router) {}
 
   login(request: LoginRequest) {
-    return this.http.post<BackendLoginResponse>(`${this.apiUrl}/login`, request).pipe(
-      map(response => this.mapBackendResponseToLoginResponse(response))
-    );
+    return this.http
+      .post<BackendLoginResponse>(`${this.apiUrl}/login`, {
+        ...request,
+        deviceId: this.getOrCreateDeviceId(),
+        clientType: 'web'
+      })
+      .pipe(map(response => this.mapBackendResponse(response)));
   }
 
-  private mapBackendResponseToLoginResponse(backend: BackendLoginResponse): LoginResponse {
+  verifyTwoFactor(challengeId: string, code: string) {
+    return this.http
+      .post<BackendLoginResponse>(`${this.apiUrl}/verify-2fa`, {
+        challengeId,
+        code,
+        deviceId: this.getOrCreateDeviceId()
+      })
+      .pipe(map(response => this.mapBackendResponse(response)));
+  }
+
+  changePassword(currentPassword: string, newPassword: string) {
+    return this.http
+      .post<BackendLoginResponse>(`${this.apiUrl}/change-password`, { currentPassword, newPassword })
+      .pipe(map(response => this.mapBackendResponse(response)));
+  }
+
+  private mapBackendResponse(backend: BackendLoginResponse): LoginOutcome {
+    if (backend.requiresTwoFactor) {
+      return {
+        kind: 'twoFactorRequired',
+        challenge: { challengeId: backend.challengeId ?? '', email: backend.email }
+      };
+    }
+
     return {
-      accessToken: backend.accessToken,
-      refreshToken: backend.refreshToken,
-      user: {
-        id: backend.userId,
-        name: backend.name,
-        email: backend.email,
-        role: backend.role.toUpperCase() as 'EMPLOYEE' | 'APPROVER' | 'ADMIN',
-        companyId: '' // El backend no lo retorna, se establece como vacío
+      kind: 'success',
+      response: {
+        accessToken: backend.accessToken,
+        refreshToken: backend.refreshToken,
+        mustChangePassword: backend.mustChangePassword,
+        user: {
+          id: backend.userId,
+          name: backend.name,
+          email: backend.email,
+          role: backend.role.toUpperCase() as 'EMPLOYEE' | 'APPROVER' | 'ADMIN',
+          companyId: '' // El backend no lo retorna, se establece como vacío
+        }
       }
     };
   }
@@ -112,9 +157,21 @@ export class AuthService {
       return null;
     }
 
-    return this.http.post<BackendLoginResponse>(`${this.apiUrl}/refresh`, { refreshToken }).pipe(
-      map(response => this.mapBackendResponseToLoginResponse(response))
-    );
+    return this.http
+      .post<BackendLoginResponse>(`${this.apiUrl}/refresh`, {
+        refreshToken,
+        deviceId: this.getOrCreateDeviceId()
+      })
+      .pipe(map(response => this.mapBackendResponse(response)));
+  }
+
+  private getOrCreateDeviceId(): string {
+    let id = localStorage.getItem(this.deviceIdKey);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(this.deviceIdKey, id);
+    }
+    return id;
   }
 
   private loadTokenFromStorage(): string | null {

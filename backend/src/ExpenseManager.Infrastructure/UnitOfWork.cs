@@ -29,6 +29,10 @@ public class UnitOfWork : IUnitOfWork
     private ISurveyResponseRepository? _surveyResponseRepository;
     private IUserGroupRepository? _userGroupRepository;
     private IExpenseCategoriesRepository? _expenseCategoriesRepository;
+    private ISecurityPolicyRepository? _securityPolicyRepository;
+    private IEmailOtpRepository? _emailOtpRepository;
+    private IAuditLogRepository? _auditLogRepository;
+    private IRolePermissionRepository? _rolePermissionRepository;
 
     public UnitOfWork(ExpenseManagerDbContext context)
     {
@@ -57,6 +61,10 @@ public class UnitOfWork : IUnitOfWork
     public ISurveyResponseRepository SurveyResponses => _surveyResponseRepository ??= new SurveyResponseRepository(_context);
     public IUserGroupRepository UserGroups => _userGroupRepository ??= new UserGroupRepository(_context);
     public IExpenseCategoriesRepository ExpenseCategories => _expenseCategoriesRepository ??= new ExpenseCategoriesRepository(_context);
+    public ISecurityPolicyRepository SecurityPolicies => _securityPolicyRepository ??= new SecurityPolicyRepository(_context);
+    public IEmailOtpRepository EmailOtpCodes => _emailOtpRepository ??= new EmailOtpRepository(_context);
+    public IAuditLogRepository AuditLogs => _auditLogRepository ??= new AuditLogRepository(_context);
+    public IRolePermissionRepository RolePermissions => _rolePermissionRepository ??= new RolePermissionRepository(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

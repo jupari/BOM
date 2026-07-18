@@ -10,4 +10,8 @@ public class AuthResponse
     public string RefreshToken { get; set; } = string.Empty;
     public DateTime AccessTokenExpiresAt { get; set; }
     public List<string> EnabledModules { get; set; } = new();
+
+    public bool RequiresTwoFactor { get; set; }
+    public Guid? ChallengeId { get; set; }
+    public bool MustChangePassword { get; set; }
 }

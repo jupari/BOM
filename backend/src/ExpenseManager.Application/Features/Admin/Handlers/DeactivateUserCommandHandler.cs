@@ -8,10 +8,12 @@ namespace ExpenseManager.Application.Features.Admin.Handlers;
 public class DeactivateUserCommandHandler : IRequestHandler<DeactivateUserCommand, UserManagementResponse>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
-    public DeactivateUserCommandHandler(IUnitOfWork unitOfWork)
+    public DeactivateUserCommandHandler(IUnitOfWork unitOfWork, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     public async Task<UserManagementResponse> Handle(DeactivateUserCommand request, CancellationToken cancellationToken)
@@ -30,6 +32,9 @@ public class DeactivateUserCommandHandler : IRequestHandler<DeactivateUserComman
         user.IsActive = false;
         _unitOfWork.Users.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _auditService.LogAsync(user.CompanyId, user.Id, user.Email, "UserDeactivated",
+            entityType: "User", entityId: user.Id, cancellationToken: cancellationToken);
 
         return new UserManagementResponse
         {

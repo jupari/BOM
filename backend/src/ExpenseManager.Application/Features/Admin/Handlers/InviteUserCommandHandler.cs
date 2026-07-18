@@ -16,11 +16,13 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, UserM
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEmailService _emailService;
+    private readonly IAuditService _auditService;
 
-    public InviteUserCommandHandler(IUnitOfWork unitOfWork, IEmailService emailService)
+    public InviteUserCommandHandler(IUnitOfWork unitOfWork, IEmailService emailService, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _emailService = emailService;
+        _auditService = auditService;
     }
 
     public async Task<UserManagementResponse> Handle(InviteUserCommand request, CancellationToken cancellationToken)
@@ -61,6 +63,9 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, UserM
 
         var emailBody = EmailTemplateGenerator.InviteUserTemplate(user.Name, company.Name, user.Email, tempPassword);
         _ = _emailService.SendAsync(user.Email, user.Name, "Invitación a ExpenseManager", emailBody, cancellationToken);
+
+        await _auditService.LogAsync(user.CompanyId, user.Id, user.Email, "UserInvited",
+            entityType: "User", entityId: user.Id, cancellationToken: cancellationToken);
 
         return new UserManagementResponse
         {

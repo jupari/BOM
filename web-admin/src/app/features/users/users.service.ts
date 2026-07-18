@@ -95,6 +95,14 @@ export class UsersService {
     return this.api.post<void>('/admin/users/invite', request);
   }
 
+  resetDevice(userId: string) {
+    return this.api.post<User>(`/admin/users/${userId}/reset-device`, {});
+  }
+
+  resetPassword(userId: string) {
+    return this.api.post<User>(`/admin/users/${userId}/reset-password`, {});
+  }
+
   getFieldAgents() {
     return this.getUsers(1, 200).pipe(
       map((res: PagedResponse<User>) =>

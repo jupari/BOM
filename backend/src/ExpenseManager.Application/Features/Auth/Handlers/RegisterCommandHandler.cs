@@ -1,8 +1,8 @@
 using MediatR;
 using ExpenseManager.Application.Features.Auth.Commands;
 using ExpenseManager.Application.DTOs.Auth;
-using ExpenseManager.Application.Common;
 using ExpenseManager.Application.Interfaces;
+using ExpenseManager.Application.Services;
 using ExpenseManager.Domain.Entities;
 using BC = BCrypt.Net.BCrypt;
 
@@ -12,11 +12,13 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, AuthRespo
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITokenService _tokenService;
+    private readonly ISecurityPolicyService _securityPolicyService;
 
-    public RegisterCommandHandler(IUnitOfWork unitOfWork, ITokenService tokenService)
+    public RegisterCommandHandler(IUnitOfWork unitOfWork, ITokenService tokenService, ISecurityPolicyService securityPolicyService)
     {
         _unitOfWork = unitOfWork;
         _tokenService = tokenService;
+        _securityPolicyService = securityPolicyService;
     }
 
     public async Task<AuthResponse> Handle(RegisterCommand request, CancellationToken cancellationToken)
@@ -35,6 +37,13 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, AuthRespo
             throw new InvalidOperationException($"Company with id {request.CompanyId} not found");
         }
 
+        var policy = await _securityPolicyService.GetOrCreateAsync(request.CompanyId, cancellationToken);
+        var passwordErrors = PasswordPolicyValidator.Validate(request.Password, policy);
+        if (passwordErrors.Count > 0)
+        {
+            throw new InvalidOperationException(string.Join("; ", passwordErrors));
+        }
+
         // Create user with hashed password
         var user = new User
         {
@@ -44,38 +53,13 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, AuthRespo
             PasswordHash = BC.HashPassword(request.Password),
             CompanyId = request.CompanyId,
             Role = UserRole.Employee,
-            IsActive = true
+            IsActive = true,
+            PasswordChangedAt = DateTime.UtcNow
         };
 
         _unitOfWork.Users.Add(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // Generate tokens
-        var accessToken = _tokenService.GenerateAccessToken(user);
-        var refreshToken = _tokenService.GenerateRefreshToken();
-
-        var refreshTokenExpiration = 7; // RefreshTokenExpirationDays
-        var refreshTokenEntity = new RefreshToken
-        {
-            Id = Guid.NewGuid(),
-            UserId = user.Id,
-            Token = refreshToken,
-            ExpiresAt = DateTime.UtcNow.AddDays(refreshTokenExpiration)
-        };
-
-        _unitOfWork.RefreshTokens.Add(refreshTokenEntity);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-        return new AuthResponse
-        {
-            UserId = user.Id,
-            Email = user.Email,
-            Name = user.Name,
-            Role = user.Role.ToString(),
-            AccessToken = accessToken,
-            RefreshToken = refreshToken,
-            AccessTokenExpiresAt = DateTime.UtcNow.AddMinutes(15),
-            EnabledModules = AppModuleConverter.ToList(user.EnabledModules)
-        };
+        return await AuthTokenIssuer.IssueAsync(_unitOfWork, _tokenService, user, policy, cancellationToken);
     }
 }

@@ -6,4 +6,5 @@ public interface IRefreshTokenRepository
 {
     void Add(RefreshToken token);
     Task<RefreshToken?> GetByTokenAsync(string token, CancellationToken cancellationToken = default);
+    Task<List<RefreshToken>> GetActiveByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
 }

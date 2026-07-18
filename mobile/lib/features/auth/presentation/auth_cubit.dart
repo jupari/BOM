@@ -57,6 +57,25 @@ class AuthSuccess extends AuthState {
   List<Object?> get props => [user];
 }
 
+class AuthRequiresTwoFactor extends AuthState {
+  final String challengeId;
+  final String email;
+
+  const AuthRequiresTwoFactor({required this.challengeId, required this.email});
+
+  @override
+  List<Object?> get props => [challengeId, email];
+}
+
+class AuthMustChangePassword extends AuthState {
+  final UserModel user;
+
+  const AuthMustChangePassword({required this.user});
+
+  @override
+  List<Object?> get props => [user];
+}
+
 class AuthError extends AuthState {
   final String message;
 
@@ -102,13 +121,62 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthLoading());
 
     try {
-      final user = await _authRepository.login(
+      final result = await _authRepository.login(
         email: email,
         password: password,
       );
-      emit(AuthSuccess(user: user));
+      _emitLoginResult(result);
     } catch (e) {
       emit(AuthError(message: e.toString()));
+    }
+  }
+
+  Future<void> verifyTwoFactor({
+    required String challengeId,
+    required String code,
+  }) async {
+    emit(AuthLoading());
+
+    try {
+      final result = await _authRepository.verifyTwoFactor(
+        challengeId: challengeId,
+        code: code,
+      );
+      _emitLoginResult(result);
+    } catch (e) {
+      emit(AuthError(message: e.toString()));
+    }
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    emit(AuthLoading());
+
+    try {
+      await _authRepository.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      final user = await _authRepository.getStoredUser();
+      if (user != null) {
+        emit(AuthSuccess(user: user));
+      } else {
+        emit(AuthUnauthenticated());
+      }
+    } catch (e) {
+      emit(AuthError(message: e.toString()));
+    }
+  }
+
+  void _emitLoginResult(LoginResult result) {
+    if (result.requiresTwoFactor) {
+      emit(AuthRequiresTwoFactor(challengeId: result.challengeId!, email: result.email ?? ''));
+    } else if (result.mustChangePassword) {
+      emit(AuthMustChangePassword(user: result.user!));
+    } else {
+      emit(AuthSuccess(user: result.user!));
     }
   }
 

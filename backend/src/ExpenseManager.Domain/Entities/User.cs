@@ -15,10 +15,16 @@ public class User
 
     public AppModule EnabledModules { get; set; } = AppModule.All;
 
+    public DateTime? PasswordChangedAt { get; set; }
+    public bool MustChangePassword { get; set; } = false;
+    public string? DeviceId { get; set; }
+    public DateTime? DeviceBoundAt { get; set; }
+
     public ICollection<ExpenseReport> ExpenseReports { get; set; } = new List<ExpenseReport>();
     public ICollection<Approval> Approvals { get; set; } = new List<Approval>();
     public ICollection<SyncQueue> SyncQueues { get; set; } = new List<SyncQueue>();
     public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+    public ICollection<EmailOtpCode> OtpCodes { get; set; } = new List<EmailOtpCode>();
 }
 
 public enum UserRole

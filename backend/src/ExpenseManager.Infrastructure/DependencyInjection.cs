@@ -56,6 +56,8 @@ public static class DependencyInjection
 
         services.AddScoped<IOcrService, GoogleCloudVisionService>();
         services.AddScoped<IPolicyService, PolicyService>();
+        services.AddScoped<ISecurityPolicyService, SecurityPolicyService>();
+        services.AddScoped<IAuditService, AuditService>();
 
         var smtpHost = configuration["Smtp:Host"] ?? throw new InvalidOperationException("Smtp:Host not configured");
         var smtpPort = int.TryParse(configuration["Smtp:Port"], out var parsedPort) ? parsedPort : 587;

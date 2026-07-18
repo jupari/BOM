@@ -51,7 +51,7 @@ export class ShellComponent {
   private sidenavOpenSignal = signal(true);
   private pendingCountSignal = signal(0);
   private userMenuOpenSignal = signal(false);
-  private expandedGroupsSignal = signal<Record<string, boolean>>({ 'Legalización de Gastos': true });
+  private expandedGroupsSignal = signal<Record<string, boolean>>({ 'Gastos': false });
 
   sidenavOpen = this.sidenavOpenSignal.asReadonly();
   pendingCount = this.pendingCountSignal.asReadonly();
@@ -70,21 +70,6 @@ export class ShellComponent {
 
   navEntries: NavEntry[] = [
     { type: 'item', label: 'Dashboard', route: '/dashboard', icon: 'dashboard', roles: ['APPROVER', 'ADMIN'], exact: true },
-    {
-      type: 'group',
-      label: 'Legalización de Gastos',
-      icon: 'receipt_long',
-      roles: ['EMPLOYEE', 'APPROVER', 'ADMIN'],
-      children: [
-        { type: 'item', label: 'Aprobaciones',        route: '/dashboard/approvals',      icon: 'approval',        roles: ['APPROVER', 'ADMIN'] },
-        { type: 'item', label: 'Gastos',              route: '/dashboard/expenses',       icon: 'receipt_long',    roles: ['EMPLOYEE', 'APPROVER', 'ADMIN'] },
-        { type: 'item', label: 'Gestión de Reportes', route: '/dashboard/manage-reports', icon: 'folder_special',  roles: ['APPROVER', 'ADMIN'] },
-        { type: 'item', label: 'Reportes',            route: '/dashboard/reports',        icon: 'assessment',      roles: ['APPROVER', 'ADMIN'] },
-        { type: 'item', label: 'Categorías',          route: '/dashboard/categories',     icon: 'label',           roles: ['ADMIN'] },
-        { type: 'item', label: 'Políticas',           route: '/dashboard/policies',       icon: 'policy',          roles: ['ADMIN'] },
-      ]
-    },
-    { type: 'item', label: 'Usuarios',          route: '/dashboard/users',          icon: 'people',                 roles: ['ADMIN'] },
     { type: 'item', label: 'Clientes',          route: '/dashboard/customers',      icon: 'contacts',               roles: ['ADMIN', 'APPROVER'] },
     {
       type: 'group',
@@ -99,7 +84,21 @@ export class ShellComponent {
     },
     {
       type: 'group',
-      label: 'Seguimiento de Campo',
+      label: 'Gastos',
+      icon: 'receipt_long',
+      roles: ['EMPLOYEE', 'APPROVER', 'ADMIN'],
+      children: [
+        { type: 'item', label: 'Aprobaciones',        route: '/dashboard/approvals',      icon: 'approval',        roles: ['APPROVER', 'ADMIN'] },
+        { type: 'item', label: 'Gastos',              route: '/dashboard/expenses',       icon: 'receipt_long',    roles: ['EMPLOYEE', 'APPROVER', 'ADMIN'] },
+        { type: 'item', label: 'Gestión de Reportes', route: '/dashboard/manage-reports', icon: 'folder_special',  roles: ['APPROVER', 'ADMIN'] },
+        { type: 'item', label: 'Reportes',            route: '/dashboard/reports',        icon: 'assessment',      roles: ['APPROVER', 'ADMIN'] },
+        { type: 'item', label: 'Categorías',          route: '/dashboard/categories',     icon: 'label',           roles: ['ADMIN'] },
+        { type: 'item', label: 'Políticas',           route: '/dashboard/policies',       icon: 'policy',          roles: ['ADMIN'] },
+      ]
+    },
+    {
+      type: 'group',
+      label: 'Seguimiento',
       icon: 'location_on',
       roles: ['ADMIN', 'APPROVER'],
       children: [
@@ -107,9 +106,29 @@ export class ShellComponent {
         { type: 'item', label: 'Proyectos de Visita', route: '/dashboard/visit-projects', icon: 'assignment_turned_in', roles: ['ADMIN', 'APPROVER'] },
       ]
     },
-    { type: 'item', label: 'Encuestas',         route: '/dashboard/surveys',        icon: 'assignment',             roles: ['ADMIN', 'APPROVER'] },
-    { type: 'item', label: 'Grupos de Usuarios', route: '/dashboard/user-groups',   icon: 'groups',                 roles: ['ADMIN', 'APPROVER'] },
-    { type: 'item', label: 'Insights IA',       route: '/dashboard/insights',       icon: 'psychology',             roles: ['ADMIN', 'APPROVER'] },
+    {
+      type: 'group',
+      label: 'Encuestas',
+      icon: 'assignment',
+      roles: ['ADMIN', 'APPROVER'],
+      children: [
+        { type: 'item', label: 'Encuestas',          route: '/dashboard/surveys',     icon: 'assignment', roles: ['ADMIN', 'APPROVER'] },
+        { type: 'item', label: 'Grupos de Usuarios', route: '/dashboard/user-groups', icon: 'groups',     roles: ['ADMIN', 'APPROVER'] },
+      ]
+    },
+    { type: 'item', label: 'Insights IA', route: '/dashboard/insights', icon: 'psychology', roles: ['ADMIN', 'APPROVER'] },
+    {
+      type: 'group',
+      label: 'Seguridad',
+      icon: 'security',
+      roles: ['ADMIN'],
+      children: [
+        { type: 'item', label: 'Usuarios',               route: '/dashboard/users',             icon: 'people',               roles: ['ADMIN'] },
+        { type: 'item', label: 'Permisos de Roles',      route: '/dashboard/role-permissions',  icon: 'admin_panel_settings', roles: ['ADMIN'] },
+        { type: 'item', label: 'Política de Seguridad',  route: '/dashboard/security-policy',   icon: 'gpp_good',             roles: ['ADMIN'] },
+        { type: 'item', label: 'Auditoría',              route: '/dashboard/audit-logs',        icon: 'history',              roles: ['ADMIN'] },
+      ]
+    },
   ];
 
   signalrService = inject(SignalRService);
