@@ -1,5 +1,6 @@
 using MediatR;
 using ExpenseManager.Application.DTOs.Customers;
+using ExpenseManager.Application.Features.Customers;
 using ExpenseManager.Application.Features.Customers.Commands;
 using ExpenseManager.Application.Interfaces;
 using ExpenseManager.Domain.Entities;
@@ -17,6 +18,15 @@ public class CreateCustomerHandler : IRequestHandler<CreateCustomerCommand, Cust
 
     public async Task<CustomerResponse> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
     {
+        CustomerFieldValidator.ValidateName(request.Name);
+        CustomerFieldValidator.ValidateDocumentNumber(request.DocumentNumber);
+        CustomerFieldValidator.ValidatePhone(request.Phone);
+        CustomerFieldValidator.ValidateEmail(request.ContactEmail);
+        CustomerFieldValidator.ValidateAddress(request.Address);
+
+        var customerType = await _unitOfWork.CustomerTypes.GetByNameAsync(request.CompanyId, request.Type, cancellationToken)
+            ?? throw new InvalidOperationException($"El tipo de cliente '{request.Type}' no existe");
+
         var customer = new Customer
         {
             Id = Guid.NewGuid(),
@@ -28,6 +38,7 @@ public class CreateCustomerHandler : IRequestHandler<CreateCustomerCommand, Cust
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             Zone = request.Zone,
+            Type = customerType.Name,
             CompanyId = request.CompanyId,
             AssignedAgentId = request.AssignedAgentId,
             IsActive = true,
@@ -51,6 +62,7 @@ public class CreateCustomerHandler : IRequestHandler<CreateCustomerCommand, Cust
         Latitude = customer.Latitude,
         Longitude = customer.Longitude,
         Zone = customer.Zone,
+        Type = customer.Type,
         CompanyId = customer.CompanyId,
         AssignedAgentId = customer.AssignedAgentId,
         AssignedAgentName = agentName ?? customer.AssignedAgent?.Name,

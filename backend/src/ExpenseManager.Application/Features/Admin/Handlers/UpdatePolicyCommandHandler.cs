@@ -32,7 +32,6 @@ public class UpdatePolicyCommandHandler : IRequestHandler<UpdatePolicyCommand, P
             throw new InvalidOperationException("You don't have permission to update this policy");
         }
 
-        policy.Category = request.Category;
         policy.MaxDailyAmount = request.MaxDailyAmount;
         policy.MaxPerExpense = request.MaxPerExpense;
         policy.RequiresReceiptAbove = request.RequiresReceiptAbove;

@@ -10,5 +10,6 @@ public class CreateCustomerRequest
     public decimal? Latitude { get; set; }
     public decimal? Longitude { get; set; }
     public string? Zone { get; set; }
+    public string Type { get; set; } = string.Empty;
     public Guid? AssignedAgentId { get; set; }
 }

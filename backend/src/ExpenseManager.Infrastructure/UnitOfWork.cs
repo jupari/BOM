@@ -15,6 +15,7 @@ public class UnitOfWork : IUnitOfWork
     private IExpensePoliciesRepository? _expensePoliciesRepository;
     private IApprovalsRepository? _approvalsRepository;
     private ICustomerRepository? _customerRepository;
+    private ICustomerTypeRepository? _customerTypeRepository;
     private IProductRepository? _productRepository;
     private IProductCategoryRepository? _productCategoryRepository;
     private IVisitRepository? _visitRepository;
@@ -47,6 +48,7 @@ public class UnitOfWork : IUnitOfWork
     public IExpensePoliciesRepository ExpensePolicies => _expensePoliciesRepository ??= new ExpensePoliciesRepository(_context);
     public IApprovalsRepository Approvals => _approvalsRepository ??= new ApprovalsRepository(_context);
     public ICustomerRepository Customers => _customerRepository ??= new CustomerRepository(_context);
+    public ICustomerTypeRepository CustomerTypes => _customerTypeRepository ??= new CustomerTypeRepository(_context);
     public IProductRepository Products => _productRepository ??= new ProductRepository(_context);
     public IProductCategoryRepository ProductCategories => _productCategoryRepository ??= new ProductCategoryRepository(_context);
     public IVisitRepository Visits => _visitRepository ??= new VisitRepository(_context);

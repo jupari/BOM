@@ -74,6 +74,18 @@ export const routes: Routes = [
           import('./features/categories/categories.page').then(m => m.CategoriesPage)
       },
       {
+        path: 'field-agents',
+        canActivate: [roleGuard(['ADMIN', 'APPROVER'])],
+        loadComponent: () =>
+          import('./features/field-agents/field-agents.page').then(m => m.FieldAgentsPage)
+      },
+      {
+        path: 'customer-types',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/customer-types/customer-types.page').then(m => m.CustomerTypesPage)
+      },
+      {
         path: 'users',
         canActivate: [roleGuard(['ADMIN'])],
         loadComponent: () =>

@@ -11,6 +11,7 @@ export interface Customer {
   latitude?: number;
   longitude?: number;
   zone?: string;
+  type: string;
   companyId: string;
   assignedAgentId?: string;
   assignedAgentName?: string;
@@ -35,6 +36,7 @@ export interface CreateCustomerRequest {
   latitude?: number;
   longitude?: number;
   zone?: string;
+  type: string;
   assignedAgentId?: string;
 }
 
@@ -46,10 +48,18 @@ export interface UpdateCustomerRequest extends CreateCustomerRequest {
 export class CustomersService {
   constructor(private api: ApiClientService) {}
 
-  getCustomers(pageNumber = 1, pageSize = 20, isActive?: boolean, zone?: string) {
+  getCustomers(
+    pageNumber = 1, pageSize = 20, isActive?: boolean, zone?: string,
+    name?: string, documentNumber?: string, phone?: string, agentName?: string, type?: string
+  ) {
     const params: Record<string, unknown> = { pageNumber, pageSize };
     if (isActive !== undefined) params['isActive'] = isActive;
-    if (zone) params['zone'] = zone;
+    if (zone)           params['zone']           = zone;
+    if (name)           params['name']           = name;
+    if (documentNumber) params['documentNumber'] = documentNumber;
+    if (phone)          params['phone']          = phone;
+    if (agentName)      params['agentName']      = agentName;
+    if (type)           params['type']           = type;
     return this.api.get<CustomerListResponse>('/customers', params);
   }
 

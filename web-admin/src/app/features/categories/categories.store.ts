@@ -9,9 +9,11 @@ export class CategoriesStore {
 
   private _categories = signal<Category[]>([]);
   private _loaded = signal(false);
+  private _loadError = signal(false);
 
   readonly categories = this._categories.asReadonly();
   readonly loaded = this._loaded.asReadonly();
+  readonly loadError = this._loadError.asReadonly();
 
   readonly activeCategories = computed(() =>
     this._categories().filter(c => c.isActive)
@@ -19,10 +21,14 @@ export class CategoriesStore {
 
   load() {
     if (this._loaded()) return;
+    this._loadError.set(false);
     this.categoriesService.getCategories().subscribe({
       next: (cats) => {
         this._categories.set(cats);
         this._loaded.set(true);
+      },
+      error: () => {
+        this._loadError.set(true);
       }
     });
   }

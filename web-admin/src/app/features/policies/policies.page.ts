@@ -1,6 +1,7 @@
 import { Component, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { PoliciesService, Policy } from './policies.service';
@@ -19,6 +20,7 @@ interface CategoryRow {
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    RouterModule,
     CategoryLabelPipe,
     CurrencyFormatPipe
   ],
@@ -40,6 +42,7 @@ export class PoliciesPage {
   loading = this.loadingSignal.asReadonly();
   editing = this.editingSignal.asReadonly();
   addingCategory = this.addingCategorySignal.asReadonly();
+  categoriesLoadError = this.categoriesStore.loadError;
 
   categoriesWithPolicies = computed<CategoryRow[]>(() => {
     const policiesMap = new Map(this.policies().map(p => [p.category, p]));
@@ -55,6 +58,10 @@ export class PoliciesPage {
   constructor() {
     this.categoriesStore.load();
     this.loadPolicies();
+  }
+
+  reloadCategories() {
+    this.categoriesStore.reload();
   }
 
   loadPolicies() {
@@ -75,8 +82,8 @@ export class PoliciesPage {
   initEditForms() {
     this.policies().forEach(policy => {
       this.editForms[policy.id] = this.fb.group({
-        maxDailyAmount: [policy.maxDailyAmount, [Validators.required, Validators.min(0)]],
-        maxPerExpense: [policy.maxPerExpense, [Validators.required, Validators.min(0)]],
+        maxDailyAmount: [policy.maxDailyAmount, [Validators.required, Validators.min(0.01)]],
+        maxPerExpense: [policy.maxPerExpense, [Validators.required, Validators.min(0.01)]],
         requiresReceiptAbove: [policy.requiresReceiptAbove, [Validators.required, Validators.min(0)]]
       });
     });
@@ -88,8 +95,8 @@ export class PoliciesPage {
     this.editingSignal.set(null);
     this.addingCategorySignal.set(category);
     this.newPolicyForm = this.fb.group({
-      maxDailyAmount: [null, [Validators.required, Validators.min(0)]],
-      maxPerExpense: [null, [Validators.required, Validators.min(0)]],
+      maxDailyAmount: [null, [Validators.required, Validators.min(0.01)]],
+      maxPerExpense: [null, [Validators.required, Validators.min(0.01)]],
       requiresReceiptAbove: [null, [Validators.required, Validators.min(0)]]
     });
   }

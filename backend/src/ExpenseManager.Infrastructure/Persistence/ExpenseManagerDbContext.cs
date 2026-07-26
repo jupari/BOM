@@ -19,6 +19,7 @@ public class ExpenseManagerDbContext : DbContext
     public DbSet<SyncQueue> SyncQueues { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<Customer> Customers { get; set; }
+    public DbSet<CustomerType> CustomerTypes { get; set; }
     public DbSet<Product> Products { get; set; }
     public DbSet<ProductCategory> ProductCategories { get; set; }
     public DbSet<ProductVariant> ProductVariants { get; set; }
@@ -68,6 +69,8 @@ public class ExpenseManagerDbContext : DbContext
             entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
             entity.Property(e => e.PasswordHash).IsRequired();
             entity.Property(e => e.DeviceId).HasMaxLength(200);
+            entity.Property(e => e.Phone).HasMaxLength(50);
+            entity.Property(e => e.Zone).HasMaxLength(100);
             entity.HasIndex(e => e.Email).IsUnique();
             entity.HasOne(e => e.Company)
                 .WithMany(c => c.Users)
@@ -228,6 +231,7 @@ public class ExpenseManagerDbContext : DbContext
             entity.Property(e => e.Phone).HasMaxLength(50);
             entity.Property(e => e.ContactEmail).HasMaxLength(256);
             entity.Property(e => e.Zone).HasMaxLength(100);
+            entity.Property(e => e.Type).IsRequired().HasMaxLength(50);
             entity.Property(e => e.Latitude).HasColumnType("numeric(10,6)");
             entity.Property(e => e.Longitude).HasColumnType("numeric(10,6)");
             entity.HasOne(e => e.Company)
@@ -239,6 +243,20 @@ public class ExpenseManagerDbContext : DbContext
                 .HasForeignKey(e => e.AssignedAgentId)
                 .OnDelete(DeleteBehavior.SetNull);
             entity.HasIndex(e => new { e.CompanyId, e.IsActive });
+            entity.HasIndex(e => new { e.CompanyId, e.Type });
+        });
+
+        // CustomerType configuration
+        modelBuilder.Entity<CustomerType>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Label).IsRequired().HasMaxLength(100);
+            entity.HasOne(e => e.Company)
+                .WithMany()
+                .HasForeignKey(e => e.CompanyId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(e => new { e.CompanyId, e.Name }).IsUnique();
         });
 
         // Survey configuration

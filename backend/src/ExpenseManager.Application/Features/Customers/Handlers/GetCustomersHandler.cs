@@ -22,6 +22,11 @@ public class GetCustomersHandler : IRequestHandler<GetCustomersQuery, CustomerLi
             request.PageSize,
             request.IsActive,
             request.Zone,
+            request.Name,
+            request.DocumentNumber,
+            request.Phone,
+            request.AgentName,
+            request.Type,
             cancellationToken);
 
         return new CustomerListResponse

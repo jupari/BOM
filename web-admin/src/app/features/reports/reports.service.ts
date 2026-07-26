@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
 export interface CategorySummary {
@@ -82,6 +83,8 @@ export class ReportsService {
   }
 
   getEmployees() {
-    return this.http.get<any[]>(`${this.apiUrl}/admin/users?pageSize=1000`);
+    return this.http.get<any>(`${this.apiUrl}/admin/users?pageSize=1000`).pipe(
+      map((response: any) => Array.isArray(response) ? response : response?.items ?? [])
+    );
   }
 }

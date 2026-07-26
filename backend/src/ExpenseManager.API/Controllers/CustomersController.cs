@@ -40,7 +40,12 @@ public class CustomersController : ControllerBase
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20,
         [FromQuery] bool? isActive = null,
-        [FromQuery] string? zone = null)
+        [FromQuery] string? zone = null,
+        [FromQuery] string? name = null,
+        [FromQuery] string? documentNumber = null,
+        [FromQuery] string? phone = null,
+        [FromQuery] string? agentName = null,
+        [FromQuery] string? type = null)
     {
         try
         {
@@ -54,7 +59,12 @@ public class CustomersController : ControllerBase
                 PageNumber = pageNumber,
                 PageSize = pageSize,
                 IsActive = isActive,
-                Zone = zone
+                Zone = zone,
+                Name = name,
+                DocumentNumber = documentNumber,
+                Phone = phone,
+                AgentName = agentName,
+                Type = type
             };
 
             var result = await _mediator.Send(query);
@@ -117,6 +127,7 @@ public class CustomersController : ControllerBase
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
                 Zone = request.Zone,
+                Type = request.Type,
                 AssignedAgentId = request.AssignedAgentId
             };
 
@@ -164,6 +175,7 @@ public class CustomersController : ControllerBase
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
                 Zone = request.Zone,
+                Type = request.Type,
                 AssignedAgentId = request.AssignedAgentId,
                 AssignedAgentName = agentName,
                 IsActive = request.IsActive

@@ -158,7 +158,9 @@ export class ExpensesService {
   }
 
   getEmployees() {
-    return this.api.get<Employee[]>('/admin/users', { pageSize: 1000 });
+    return this.api.get<any>('/admin/users', { pageSize: 1000 }).pipe(
+      map((response: any) => (Array.isArray(response) ? response : response?.items ?? []) as Employee[])
+    );
   }
 
   getMyReports(pageNumber: number = 1, pageSize: number = 10, userId?: string) {

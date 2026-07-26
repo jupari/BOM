@@ -23,7 +23,7 @@ export class GoogleMapsLoaderService {
 
       const script = document.createElement('script');
       script.id = 'google-maps-script';
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${environment.googleMapsApiKey}&libraries=marker`;
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${environment.googleMapsApiKey}&libraries=places,marker`;
       script.async = true;
       script.defer = true;
       script.onload = () => resolve();

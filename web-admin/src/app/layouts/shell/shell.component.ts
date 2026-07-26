@@ -71,13 +71,23 @@ export class ShellComponent {
   );
 
   navEntries: NavEntry[] = [
-    { type: 'item', label: 'Clientes',          route: '/dashboard/customers',      icon: 'contacts',               roles: ['ADMIN', 'APPROVER'] },
+    {
+      type: 'group',
+      label: 'Clientes',
+      icon: 'contacts',
+      roles: ['ADMIN', 'APPROVER'],
+      children: [
+        { type: 'item', label: 'Clientes',        route: '/dashboard/customers',      icon: 'contacts',    roles: ['ADMIN', 'APPROVER'] },
+        { type: 'item', label: 'Tipos de Cliente', route: '/dashboard/customer-types', icon: 'sell',        roles: ['ADMIN'] },
+      ]
+    },
     {
       type: 'group',
       label: 'Fuerza de Ventas',
       icon: 'storefront',
       roles: ['ADMIN', 'APPROVER'],
       children: [
+        { type: 'item', label: 'Vendedores', route: '/dashboard/field-agents', icon: 'badge',                  roles: ['ADMIN', 'APPROVER'] },
         { type: 'item', label: 'Productos', route: '/dashboard/products', icon: 'inventory_2',            roles: ['ADMIN'] },
         { type: 'item', label: 'Pedidos',   route: '/dashboard/orders',   icon: 'shopping_bag',           roles: ['ADMIN', 'APPROVER'] },
         { type: 'item', label: 'Cartera',   route: '/dashboard/portfolio', icon: 'account_balance_wallet', roles: ['ADMIN', 'APPROVER'] },

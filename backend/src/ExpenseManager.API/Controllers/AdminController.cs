@@ -438,7 +438,6 @@ public class AdminController : ControllerBase
             {
                 PolicyId = policyId,
                 CompanyId = admin.CompanyId,
-                Category = request.Category,
                 MaxDailyAmount = request.MaxDailyAmount,
                 MaxPerExpense = request.MaxPerExpense,
                 RequiresReceiptAbove = request.RequiresReceiptAbove
@@ -495,10 +494,15 @@ public class AdminController : ControllerBase
 
     [HttpGet("users")]
     [Authorize(Roles = "Admin,Approver")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<UserManagementResponse>))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UserListResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> GetUsers([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetUsers(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] string? role = null,
+        [FromQuery] string? search = null,
+        [FromQuery] bool? isActive = null)
     {
         try
         {
@@ -509,11 +513,22 @@ public class AdminController : ControllerBase
                 return Unauthorized();
             }
 
+            UserRole? roleFilter = null;
+            if (!string.IsNullOrWhiteSpace(role))
+            {
+                if (!Enum.TryParse<UserRole>(role, true, out var parsedRole))
+                    return BadRequest(new { error = "Invalid role" });
+                roleFilter = parsedRole;
+            }
+
             var query = new GetCompanyUsersQuery
             {
                 CompanyId = admin.CompanyId,
                 PageNumber = pageNumber,
-                PageSize = pageSize
+                PageSize = pageSize,
+                Role = roleFilter,
+                Search = search,
+                IsActive = isActive
             };
 
             var result = await _mediator.Send(query);
@@ -642,6 +657,124 @@ public class AdminController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating user modules");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    // ── Field Agents (Vendedores) ────────────────────────────────────────────
+
+    [HttpGet("field-agents")]
+    [Authorize(Roles = "Admin,Approver")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(FieldAgentListResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetFieldAgents(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] string? name = null,
+        [FromQuery] string? email = null,
+        [FromQuery] string? zone = null,
+        [FromQuery] bool? isActive = null)
+    {
+        try
+        {
+            var userId = GetUserId();
+            var user = await _unitOfWork.Users.GetByIdAsync(userId, CancellationToken.None);
+            if (user == null) return Unauthorized();
+
+            var query = new GetFieldAgentsQuery
+            {
+                CompanyId = user.CompanyId,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                Name = name,
+                Email = email,
+                Zone = zone,
+                IsActive = isActive
+            };
+
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting field agents");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPost("field-agents")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(FieldAgentResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CreateFieldAgent([FromBody] CreateFieldAgentRequest request)
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var command = new CreateFieldAgentCommand
+            {
+                CompanyId = admin.CompanyId,
+                Name = request.Name,
+                Email = request.Email,
+                Phone = request.Phone,
+                Zone = request.Zone
+            };
+
+            var result = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetFieldAgents), result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to create field agent");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating field agent");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPut("field-agents/{userId}")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(FieldAgentResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> UpdateFieldAgent(Guid userId, [FromBody] UpdateFieldAgentRequest request)
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var command = new UpdateFieldAgentCommand
+            {
+                UserId = userId,
+                CompanyId = admin.CompanyId,
+                Name = request.Name,
+                Phone = request.Phone,
+                Zone = request.Zone
+            };
+
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to update field agent");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating field agent");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
         }
     }
@@ -775,6 +908,105 @@ public class AdminController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deleting category");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    // ── Customer Types ───────────────────────────────────────────────────────
+
+    [HttpGet("customer-types")]
+    [Authorize(Roles = "Admin,Approver")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<CustomerTypeResponse>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetCustomerTypes()
+    {
+        try
+        {
+            var userId = GetUserId();
+            var user = await _unitOfWork.Users.GetByIdAsync(userId, CancellationToken.None);
+            if (user == null) return Unauthorized();
+
+            var query = new GetCustomerTypesQuery { CompanyId = user.CompanyId };
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting customer types");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPost("customer-types")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(CustomerTypeResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CreateCustomerType([FromBody] CreateCustomerTypeRequest request)
+    {
+        try
+        {
+            var userId = GetUserId();
+            var user = await _unitOfWork.Users.GetByIdAsync(userId, CancellationToken.None);
+            if (user == null) return Unauthorized();
+
+            var command = new CreateCustomerTypeCommand
+            {
+                CompanyId = user.CompanyId,
+                Name = request.Name,
+                Label = request.Label
+            };
+
+            var result = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetCustomerTypes), result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to create customer type");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating customer type");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPut("customer-types/{customerTypeId}")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(CustomerTypeResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> UpdateCustomerType(Guid customerTypeId, [FromBody] UpdateCustomerTypeRequest request)
+    {
+        try
+        {
+            var userId = GetUserId();
+            var user = await _unitOfWork.Users.GetByIdAsync(userId, CancellationToken.None);
+            if (user == null) return Unauthorized();
+
+            var command = new UpdateCustomerTypeCommand
+            {
+                CustomerTypeId = customerTypeId,
+                CompanyId = user.CompanyId,
+                Label = request.Label,
+                IsActive = request.IsActive
+            };
+
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to update customer type");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating customer type");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
         }
     }
@@ -982,6 +1214,40 @@ public class AdminController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deactivating user");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpPut("users/{userId}/activate")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(UserManagementResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> ActivateUser(Guid userId)
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null)
+            {
+                return Unauthorized();
+            }
+
+            var command = new ActivateUserCommand { UserId = userId, CompanyId = admin.CompanyId };
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to activate user");
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error activating user");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
         }
     }

@@ -10,6 +10,7 @@ public interface IUnitOfWork : IDisposable
     IExpensePoliciesRepository ExpensePolicies { get; }
     IApprovalsRepository Approvals { get; }
     ICustomerRepository Customers { get; }
+    ICustomerTypeRepository CustomerTypes { get; }
     IProductRepository Products { get; }
     IProductCategoryRepository ProductCategories { get; }
     IVisitRepository Visits { get; }

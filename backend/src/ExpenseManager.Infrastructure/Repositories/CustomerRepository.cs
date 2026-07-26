@@ -24,6 +24,8 @@ public class CustomerRepository : ICustomerRepository
     public async Task<(List<Customer> Items, int TotalCount)> GetByCompanyIdAsync(
         Guid companyId, int pageNumber, int pageSize,
         bool? isActive = null, string? zone = null,
+        string? name = null, string? documentNumber = null,
+        string? phone = null, string? agentName = null, string? type = null,
         CancellationToken cancellationToken = default)
     {
         var query = _context.Customers
@@ -33,8 +35,23 @@ public class CustomerRepository : ICustomerRepository
         if (isActive.HasValue)
             query = query.Where(c => c.IsActive == isActive.Value);
 
+        if (!string.IsNullOrWhiteSpace(type))
+            query = query.Where(c => c.Type == type);
+
         if (!string.IsNullOrWhiteSpace(zone))
-            query = query.Where(c => c.Zone == zone);
+            query = query.Where(c => c.Zone != null && c.Zone.ToLower().Contains(zone.ToLower()));
+
+        if (!string.IsNullOrWhiteSpace(name))
+            query = query.Where(c => c.Name.ToLower().Contains(name.ToLower()));
+
+        if (!string.IsNullOrWhiteSpace(documentNumber))
+            query = query.Where(c => c.DocumentNumber != null && c.DocumentNumber.ToLower().Contains(documentNumber.ToLower()));
+
+        if (!string.IsNullOrWhiteSpace(phone))
+            query = query.Where(c => c.Phone != null && c.Phone.ToLower().Contains(phone.ToLower()));
+
+        if (!string.IsNullOrWhiteSpace(agentName))
+            query = query.Where(c => c.AssignedAgent != null && c.AssignedAgent.Name.ToLower().Contains(agentName.ToLower()));
 
         var totalCount = await query.CountAsync(cancellationToken);
         var items = await query

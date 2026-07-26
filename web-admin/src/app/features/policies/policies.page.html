@@ -16,8 +16,42 @@
       </div>
     }
 
+    <!-- Error state: categories failed to load -->
+    @if (!loading() && categoriesLoadError()) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <span class="material-icons text-6xl text-red-300 mb-4">cloud_off</span>
+        <h3 class="text-lg font-semibold text-slate-700 mb-2">Error al cargar categorías</h3>
+        <p class="text-slate-500 mb-6">No se pudieron obtener las categorías de gastos. Verifica tu conexión e intenta de nuevo.</p>
+        <button
+          (click)="reloadCategories()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition font-medium text-sm"
+        >
+          <span class="material-icons text-base">refresh</span>
+          Reintentar
+        </button>
+      </div>
+    }
+
+    <!-- Empty state: no categories -->
+    @if (!loading() && !categoriesLoadError() && categoriesWithPolicies().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-center">
+        <span class="material-icons text-6xl text-slate-300 mb-4">label_off</span>
+        <h3 class="text-lg font-semibold text-slate-700 mb-2">No hay categorías de gastos creadas</h3>
+        <p class="text-slate-500 mb-6 max-w-sm">
+          Las políticas se configuran por categoría. Primero debes crear al menos una categoría de gastos.
+        </p>
+        <a
+          routerLink="/dashboard/categories"
+          class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium text-sm"
+        >
+          <span class="material-icons text-base">add</span>
+          Ir a Categorías
+        </a>
+      </div>
+    }
+
     <!-- Table -->
-    @if (!loading()) {
+    @if (!loading() && categoriesWithPolicies().length > 0) {
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead class="bg-slate-100 border-b border-slate-200 sticky top-0">

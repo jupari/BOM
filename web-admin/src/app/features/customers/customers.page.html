@@ -22,33 +22,63 @@
         </h2>
         <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Nombre *</label>
-            <input formControlName="name" type="text"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nombre / Razón social *</label>
+            <input formControlName="name" type="text" maxlength="256"
+              [class]="'w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 ' + (fieldError('name') ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500')"
               placeholder="Razón social o nombre">
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">NIT / Documento</label>
-              <input formControlName="documentNumber" type="text"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Teléfono</label>
-              <input formControlName="phone" type="text"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
+            @if (fieldError('name'); as error) {
+              <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+            }
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Dirección</label>
-            <input formControlName="address" type="text"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <label class="block text-sm font-medium text-slate-700 mb-1">NIT / Documento</label>
+            <input formControlName="documentNumber" type="text" maxlength="50"
+              [class]="'w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 ' + (fieldError('documentNumber') ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500')"
+              placeholder="Ej: 900.123.456-8 o 1020304050">
+            @if (fieldError('documentNumber'); as error) {
+              <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+            }
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Teléfono</label>
+            <div class="flex gap-2">
+              <div class="w-32 shrink-0">
+                <app-country-code-picker formControlName="phoneCountryCode" />
+              </div>
+              <input formControlName="phoneNumber" type="tel" inputmode="tel" maxlength="15"
+                [class]="'flex-1 min-w-0 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 ' + (fieldError('phoneNumber') ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500')"
+                placeholder="Ej: 3001234567">
+            </div>
+            @if (fieldError('phoneNumber'); as error) {
+              <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+            }
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              Dirección
+              @if (!addressAutocompleteEnabled) {
+                <span class="text-xs font-normal text-slate-400">(autocompletado con Google Maps no configurado)</span>
+              }
+            </label>
+            <input formControlName="address" type="text" maxlength="500"
+              appGooglePlaceAutocomplete
+              (placeSelected)="onAddressSelected($event)"
+              (blur)="onAddressBlur()"
+              [class]="'w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 ' + (fieldError('address') ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500')"
+              placeholder="Ej: Calle 10 # 20-30, Bogotá">
+            @if (fieldError('address'); as error) {
+              <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+            }
           </div>
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1">Email de contacto</label>
-              <input formControlName="contactEmail" type="email"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <input formControlName="contactEmail" type="email" maxlength="256"
+                [class]="'w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 ' + (fieldError('contactEmail') ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500')"
+                placeholder="nombre@dominio.com">
+              @if (fieldError('contactEmail'); as error) {
+                <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+              }
             </div>
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1">Zona</label>
@@ -58,14 +88,32 @@
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Vendedor / Asesor asignado</label>
-            <select formControlName="assignedAgentId"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">Sin asignar</option>
-              @for (agent of fieldAgents(); track agent.id) {
-                <option [value]="agent.id">{{ agent.name }}</option>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              Tipo de cliente *
+              @if (customerTypeOptions().length === 0) {
+                <a routerLink="/dashboard/customer-types" class="text-xs font-normal text-blue-600 hover:underline">(crear tipos de cliente)</a>
+              }
+            </label>
+            <select formControlName="type"
+              [class]="'w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 ' + (fieldError('type') ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500')">
+              <option value="" disabled>Selecciona un tipo...</option>
+              @for (opt of customerTypeOptions(); track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}{{ opt.isActive ? '' : ' (inactivo)' }}</option>
               }
             </select>
+            @if (fieldError('type'); as error) {
+              <p class="mt-1 text-xs text-red-600">{{ error }}</p>
+            }
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Vendedor / Asesor asignado</label>
+            <app-searchable-select
+              formControlName="assignedAgentId"
+              [options]="agentOptions()"
+              placeholder="Sin asignar"
+              emptyLabel="Sin asignar"
+              searchPlaceholder="Buscar vendedor..."
+            />
           </div>
           @if (editing()) {
             <div class="flex items-center gap-2">
@@ -94,66 +142,145 @@
       <div class="flex items-center justify-center py-16">
         <p class="text-slate-600">Cargando clientes...</p>
       </div>
-    } @else if (customers().length === 0) {
+    } @else if (customers().length === 0 && !hasActiveFilters) {
       <div class="flex flex-col items-center justify-center py-16 text-slate-500">
         <p class="text-lg">No hay clientes registrados</p>
         <button (click)="openCreate()" class="mt-4 text-blue-600 hover:underline">Crear el primero</button>
       </div>
     } @else {
-      <table class="w-full">
-        <thead class="bg-slate-100 border-b border-slate-200">
-          <tr>
-            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Nombre</th>
-            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Documento</th>
-            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Teléfono</th>
-            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Zona</th>
-            <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Agente</th>
-            <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Estado</th>
-            <th class="px-6 py-3 text-center text-sm font-semibold text-slate-700">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (customer of customers(); track customer.id) {
-            <tr class="border-b border-slate-200 hover:bg-slate-50 transition">
-              <td class="px-6 py-4 font-medium text-slate-900">{{ customer.name }}</td>
-              <td class="px-6 py-4 text-sm text-slate-600">{{ customer.documentNumber || '-' }}</td>
-              <td class="px-6 py-4 text-sm text-slate-600">{{ customer.phone || '-' }}</td>
-              <td class="px-6 py-4 text-sm text-slate-600">{{ customer.zone || '-' }}</td>
-              <td class="px-6 py-4 text-sm text-slate-600">{{ customer.assignedAgentName || '-' }}</td>
-              <td class="px-6 py-4 text-center">
-                <span [class]="customer.isActive
-                  ? 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800'
-                  : 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600'">
-                  {{ customer.isActive ? 'Activo' : 'Inactivo' }}
-                </span>
-              </td>
-              <td class="px-6 py-4 text-center space-x-2">
-                <button (click)="openEdit(customer)"
-                  class="text-blue-600 hover:text-blue-800 text-sm font-medium" title="Editar">✏️</button>
-                <button (click)="deleteCustomer(customer)"
-                  class="text-red-600 hover:text-red-800 text-sm font-medium" title="Eliminar">🗑️</button>
-              </td>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-slate-100 border-b border-slate-200 sticky top-0 z-10">
+
+            <!-- Etiquetas de columna -->
+            <tr>
+              @for (col of columns(); track col.key) {
+                <th [class]="'px-4 py-3 text-sm font-semibold text-slate-700 ' + (col.align === 'center' ? 'text-center' : 'text-left')">
+                  {{ col.label }}
+                </th>
+              }
+              <th class="px-4 py-3 text-center text-sm font-semibold text-slate-700 whitespace-nowrap">
+                @if (hasActiveFilters) {
+                  <button
+                    (click)="clearFilters()"
+                    class="text-xs font-medium text-slate-500 hover:text-red-600 border border-slate-300 hover:border-red-300 rounded px-2 py-0.5 transition"
+                    title="Limpiar todos los filtros"
+                  >✕ Limpiar</button>
+                } @else {
+                  Acciones
+                }
+              </th>
             </tr>
-          }
-        </tbody>
-      </table>
+
+            <!-- Fila de filtros -->
+            <tr class="bg-white border-b border-slate-200">
+              @for (col of columns(); track col.key) {
+                <th class="px-2 py-2">
+                  @if (col.filterType === 'select') {
+                    <select
+                      [value]="filters()[col.filterParam!] ?? ''"
+                      (change)="setFilter(col.filterParam!, $any($event.target).value)"
+                      class="w-full border border-slate-200 rounded px-2 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 bg-white"
+                    >
+                      @for (opt of col.selectOptions!; track opt.value) {
+                        <option [value]="opt.value">{{ opt.label }}</option>
+                      }
+                    </select>
+                  } @else if (col.filterParam) {
+                    <input
+                      type="text"
+                      [value]="filters()[col.filterParam] ?? ''"
+                      (keyup.enter)="applyTextFilter(col.filterParam, $any($event.target).value)"
+                      placeholder="Filtrar... ↵"
+                      class="w-full border border-slate-200 rounded px-2 py-1.5 text-sm text-slate-600 placeholder-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-400"
+                    >
+                  }
+                </th>
+              }
+              <th class="px-2 py-2"></th>
+            </tr>
+
+          </thead>
+          <tbody>
+            @if (customers().length === 0) {
+              <tr>
+                <td [attr.colspan]="columns().length + 1" class="py-16 text-center text-slate-500">
+                  <p class="text-base">Sin resultados para los filtros aplicados</p>
+                  <button (click)="clearFilters()" class="mt-3 text-sm text-blue-600 hover:underline">
+                    Limpiar filtros
+                  </button>
+                </td>
+              </tr>
+            } @else {
+              @for (customer of customers(); track customer.id) {
+                <tr class="border-b border-slate-200 hover:bg-slate-50 transition">
+                  <td class="px-4 py-3 font-medium text-slate-900">{{ customer.name }}</td>
+                  <td class="px-4 py-3 text-sm text-slate-600">{{ customer.documentNumber || '-' }}</td>
+                  <td class="px-4 py-3 text-sm text-slate-600">{{ customer.phone || '-' }}</td>
+                  <td class="px-4 py-3 text-sm text-slate-600">{{ customer.zone || '-' }}</td>
+                  <td class="px-4 py-3 text-sm text-slate-600">
+                    <span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-700">
+                      {{ typeLabel(customer.type) }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-slate-600">{{ customer.assignedAgentName || '-' }}</td>
+                  <td class="px-4 py-3 text-center">
+                    <span [class]="customer.isActive
+                      ? 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800'
+                      : 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600'">
+                      {{ customer.isActive ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-center space-x-2">
+                    <button (click)="openEdit(customer)"
+                      class="text-blue-600 hover:text-blue-800 text-sm font-medium" title="Editar">✏️</button>
+                    <button (click)="deleteCustomer(customer)"
+                      class="text-red-600 hover:text-red-800 text-sm font-medium" title="Eliminar">🗑️</button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
 
       <!-- Pagination -->
-      @if (totalPages > 1) {
-        <div class="flex items-center justify-between px-6 py-3 border-t border-slate-200">
-          <span class="text-sm text-slate-600">Página {{ page() }} de {{ totalPages }}</span>
-          <div class="flex gap-2">
-            <button (click)="changePage(-1)" [disabled]="page() === 1"
-              class="px-3 py-1 border border-slate-300 rounded text-sm hover:bg-slate-50 disabled:opacity-40">
-              ← Anterior
-            </button>
-            <button (click)="changePage(1)" [disabled]="page() >= totalPages"
-              class="px-3 py-1 border border-slate-300 rounded text-sm hover:bg-slate-50 disabled:opacity-40">
-              Siguiente →
-            </button>
-          </div>
+      <div class="flex items-center justify-between px-6 py-3 border-t border-slate-200 bg-white">
+        <span class="text-sm text-slate-500">
+          @if (totalCount() === 0) {
+            Sin resultados
+          } @else {
+            Mostrando {{ rangeStart }}–{{ rangeEnd }} de {{ totalCount() }} clientes
+          }
+        </span>
+        <div class="flex items-center gap-1">
+          <button (click)="goToPage(1)" [disabled]="page() === 1"
+            class="px-2 py-1 rounded text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"
+            title="Primera página">«</button>
+          <button (click)="changePage(-1)" [disabled]="page() === 1"
+            class="px-2 py-1 rounded text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"
+            title="Anterior">‹</button>
+
+          @for (p of visiblePages; track p; let i = $index) {
+            @if (i > 0 && p - visiblePages[i - 1] > 1) {
+              <span class="px-1 text-slate-400 text-sm select-none">…</span>
+            }
+            <button
+              (click)="goToPage(p)"
+              [class]="p === page()
+                ? 'px-3 py-1 rounded text-sm font-semibold bg-blue-600 text-white'
+                : 'px-3 py-1 rounded text-sm text-slate-600 hover:bg-slate-100'"
+            >{{ p }}</button>
+          }
+
+          <button (click)="changePage(1)" [disabled]="page() >= totalPages"
+            class="px-2 py-1 rounded text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"
+            title="Siguiente">›</button>
+          <button (click)="goToPage(totalPages)" [disabled]="page() >= totalPages"
+            class="px-2 py-1 rounded text-sm text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"
+            title="Última página">»</button>
         </div>
-      }
+      </div>
     }
   </div>
 </div>
