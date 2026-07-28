@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.yourdomain.com/api',
-  signalrUrl: 'https://api.yourdomain.com',
+  apiUrl: 'https://kontrolcapital-api-649417167549.us-central1.run.app/api',
+  signalrUrl: 'https://kontrolcapital-api-649417167549.us-central1.run.app',
   googleMapsApiKey: ''
 };

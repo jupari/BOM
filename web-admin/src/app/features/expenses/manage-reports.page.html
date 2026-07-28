@@ -128,13 +128,13 @@
                       <button
                         (click)="closeReport(report)"
                         [disabled]="actionLoading() === report.id"
-                        title="Cerrar reporte (bloquea agregar gastos)"
+                        title="Enviar a revisión: el reporte pasa a la cola de Aprobaciones y el empleado ya no puede agregar más gastos"
                         class="px-2 py-1 bg-amber-500 text-white rounded text-xs font-medium hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
                       >
                         @if (actionLoading() === report.id) {
                           <span class="animate-spin inline-block">⟳</span>
                         } @else {
-                          🔒 Cerrar
+                          📤 Enviar a revisión
                         }
                       </button>
                     }

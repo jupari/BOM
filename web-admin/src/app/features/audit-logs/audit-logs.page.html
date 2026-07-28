@@ -1,40 +1,66 @@
 <div class="max-w-7xl mx-auto">
   <div class="mb-8">
     <h1 class="text-3xl font-bold text-slate-900">Auditoría</h1>
-    <p class="text-slate-600 mt-2">Historial de acciones de seguridad y administración</p>
+    <p class="text-slate-600 mt-2">Historial de acciones de seguridad, gastos y administración</p>
   </div>
 
   <!-- Filters -->
-  <div class="bg-white rounded-lg shadow p-4 mb-4 flex flex-wrap items-end gap-4">
+  <form [formGroup]="filterForm" class="bg-white rounded-lg shadow p-4 mb-4 flex flex-wrap items-end gap-4">
     <div>
       <label class="block text-xs font-medium text-slate-600 mb-1">Acción</label>
-      <select [(ngModel)]="selectedAction"
+      <select formControlName="action"
         class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
         <option value="">Todas</option>
-        @for (action of actions; track action) {
+        @for (action of actions(); track action) {
           <option [value]="action">{{ action }}</option>
         }
       </select>
     </div>
     <div>
       <label class="block text-xs font-medium text-slate-600 mb-1">Desde</label>
-      <input type="date" [(ngModel)]="fromDate"
+      <input type="date" formControlName="from"
         class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
     </div>
     <div>
       <label class="block text-xs font-medium text-slate-600 mb-1">Hasta</label>
-      <input type="date" [(ngModel)]="toDate"
+      <input type="date" formControlName="to"
         class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
     </div>
-    <button (click)="applyFilters()"
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Tipo de entidad</label>
+      <input type="text" formControlName="entityType" placeholder="ExpenseReport, Expense..."
+        (keyup.enter)="applyFilters()"
+        class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">ID de entidad</label>
+      <input type="text" formControlName="entityId" placeholder="GUID..."
+        (keyup.enter)="applyFilters()"
+        class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Usuario</label>
+      <input type="text" formControlName="userEmail" placeholder="Email..."
+        (keyup.enter)="applyFilters()"
+        class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Buscar en detalles</label>
+      <input type="text" formControlName="detailsSearch" placeholder="Texto..."
+        (keyup.enter)="applyFilters()"
+        class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    </div>
+    <button type="button" (click)="applyFilters()"
       class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition">
       Filtrar
     </button>
-    <button (click)="clearFilters()"
-      class="px-4 py-2 border border-slate-300 text-slate-600 text-sm font-medium rounded-lg hover:bg-slate-100 transition">
-      Limpiar
-    </button>
-  </div>
+    @if (hasActiveFilters) {
+      <button type="button" (click)="clearFilters()"
+        class="px-4 py-2 border border-slate-300 text-slate-600 text-sm font-medium rounded-lg hover:bg-slate-100 transition">
+        ✕ Limpiar
+      </button>
+    }
+  </form>
 
   <div class="bg-white rounded-lg shadow overflow-hidden">
     @if (loading()) {
@@ -50,6 +76,7 @@
               <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Fecha</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Usuario</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Acción</th>
+              <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Entidad</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">Detalles</th>
               <th class="px-6 py-3 text-left text-sm font-semibold text-slate-700">IP</th>
             </tr>
@@ -57,17 +84,28 @@
           <tbody>
             @for (log of logs(); track log.id) {
               <tr class="border-b border-slate-200 hover:bg-slate-50 transition">
-                <td class="px-6 py-4 text-sm text-slate-700">{{ log.createdAt | date: 'short' }}</td>
+                <td class="px-6 py-4 text-sm text-slate-700 whitespace-nowrap">{{ log.createdAt | date: 'short' }}</td>
                 <td class="px-6 py-4 text-sm text-slate-900">{{ log.userEmail || '—' }}</td>
                 <td class="px-6 py-4 text-sm">
-                  <span class="px-2 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">{{ log.action }}</span>
+                  <span class="px-2 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium whitespace-nowrap">{{ log.action }}</span>
                 </td>
-                <td class="px-6 py-4 text-sm text-slate-600">{{ log.details || '—' }}</td>
+                <td class="px-6 py-4 text-sm text-slate-600">
+                  @if (log.entityType) {
+                    <button
+                      (click)="filterByEntity(log.entityType, log.entityId!)"
+                      title="Ver todo lo relacionado con esta entidad"
+                      class="text-blue-600 hover:underline whitespace-nowrap"
+                    >{{ log.entityType }}{{ log.entityId ? ' · ' + (log.entityId | slice:0:8) : '' }}</button>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-600 max-w-md truncate" [title]="log.details || ''">{{ log.details || '—' }}</td>
                 <td class="px-6 py-4 text-sm text-slate-500">{{ log.ipAddress || '—' }}</td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="px-6 py-8 text-center text-sm text-slate-500">No hay eventos registrados</td>
+                <td colspan="6" class="px-6 py-8 text-center text-sm text-slate-500">No hay eventos registrados</td>
               </tr>
             }
           </tbody>
@@ -75,13 +113,19 @@
       </div>
 
       <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-200 text-sm text-slate-600">
-        <span>Página {{ pageIndex() + 1 }}</span>
+        <span>
+          @if (totalCount() === 0) {
+            Sin resultados
+          } @else {
+            Página {{ pageIndex() + 1 }} de {{ totalPages }} · {{ totalCount() }} eventos
+          }
+        </span>
         <div class="flex items-center gap-2">
           <button (click)="previousPage()" [disabled]="pageIndex() === 0"
             class="px-3 py-1 border border-slate-300 rounded text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
             ‹ Anterior
           </button>
-          <button (click)="nextPage()" [disabled]="logs().length < pageSize"
+          <button (click)="nextPage()" [disabled]="pageIndex() + 1 >= totalPages"
             class="px-3 py-1 border border-slate-300 rounded text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed">
             Siguiente ›
           </button>

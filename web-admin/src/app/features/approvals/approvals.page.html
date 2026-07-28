@@ -107,7 +107,7 @@
               <td class="px-6 py-4 text-sm text-slate-700">{{ report.submittedDate | date:'short' }}</td>
               <td class="px-6 py-4 text-center">
                 @if (report.hasPolicyViolation) {
-                  <span title="Alerta de política" class="text-lg">⚠️</span>
+                  <span [title]="report.policyViolationSummary || 'Alerta de política'" class="text-lg">⚠️</span>
                 }
               </td>
               <td class="px-6 py-4 text-center">
@@ -123,9 +123,43 @@
         </tbody>
       </table>
 
-      <!-- Paginator -->
-      <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-200 text-sm text-slate-600">
-        Mostrando {{ (pageIndex() * pageSize() + 1) | number }} a {{ Math.min((pageIndex() + 1) * pageSize(), totalElements()) | number }} de {{ totalElements() | number }}
+      <!-- Paginator — the queue used to have no next/prev controls at all, making
+           page 2 unreachable no matter how many reports were pending. -->
+      <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-200">
+        <div class="text-sm text-slate-600">
+          Mostrando {{ (pageIndex() * pageSize() + 1) | number }} a {{ Math.min((pageIndex() + 1) * pageSize(), totalElements()) | number }} de {{ totalElements() | number }}
+        </div>
+        <div class="flex gap-2">
+          <button
+            (click)="onPageChange({ previousPageIndex: pageIndex(), pageIndex: 0, pageSize: pageSize(), length: totalElements() })"
+            [disabled]="pageIndex() === 0"
+            class="px-3 py-1 border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            ⏮️
+          </button>
+          <button
+            (click)="onPageChange({ previousPageIndex: pageIndex(), pageIndex: pageIndex() - 1, pageSize: pageSize(), length: totalElements() })"
+            [disabled]="pageIndex() === 0"
+            class="px-3 py-1 border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            ◀️
+          </button>
+          <span class="px-3 py-1 text-sm text-slate-600">Página {{ pageIndex() + 1 }} de {{ Math.max(1, Math.ceil(totalElements() / pageSize())) | number }}</span>
+          <button
+            (click)="onPageChange({ previousPageIndex: pageIndex(), pageIndex: pageIndex() + 1, pageSize: pageSize(), length: totalElements() })"
+            [disabled]="(pageIndex() + 1) * pageSize() >= totalElements()"
+            class="px-3 py-1 border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            ▶️
+          </button>
+          <button
+            (click)="onPageChange({ previousPageIndex: pageIndex(), pageIndex: Math.ceil(totalElements() / pageSize()) - 1, pageSize: pageSize(), length: totalElements() })"
+            [disabled]="(pageIndex() + 1) * pageSize() >= totalElements()"
+            class="px-3 py-1 border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            ⏭️
+          </button>
+        </div>
       </div>
     </div>
   }

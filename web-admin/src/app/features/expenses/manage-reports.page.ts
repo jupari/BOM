@@ -287,7 +287,7 @@ export class ManageReportsPage {
     this.expensesService.adminCloseReport(report.id).subscribe({
       next: () => {
         this.loadReports();
-        this.snackBar.open('Reporte cerrado. El empleado ya no puede agregar gastos.', 'Ok', { duration: 4000 });
+        this.snackBar.open('Reporte enviado a revisión — ya aparece en la cola de Aprobaciones.', 'Ok', { duration: 4000 });
         this.actionLoadingSignal.set(null);
       },
       error: (error) => {

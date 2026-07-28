@@ -1,10 +1,11 @@
-import { Component, signal, inject, effect } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ReportsService, ReportPreview, GeneratedReport } from './reports.service';
 import { CurrencyFormatPipe } from '../../shared/pipes/currency-format.pipe';
 import { CategoryLabelPipe } from '../../shared/pipes/category-label.pipe';
+import { downloadBlobResponse } from '../../shared/utils/download.util';
 
 @Component({
   selector: 'app-reports',
@@ -67,16 +68,13 @@ export class ReportsPage {
     });
 
     this.loadEmployees();
+    this.loadPreview();
 
-    // Auto-load preview cuando cambien mes/año/empleado
-    effect(() => {
-      const month = this.reportForm.get('month')?.value;
-      const year = this.reportForm.get('year')?.value;
-
-      if (month && year) {
-        this.loadPreview();
-      }
-    });
+    // effect() here used to read reportForm.get('month')?.value, but FormGroup.value
+    // isn't a signal — the effect had zero reactive dependencies and only ever ran
+    // once at startup, leaving the preview silently stale after any change.
+    // valueChanges is the actual reactive source for a ReactiveForm.
+    this.reportForm.valueChanges.subscribe(() => this.loadPreview());
   }
 
   loadEmployees() {
@@ -91,11 +89,16 @@ export class ReportsPage {
   }
 
   loadPreview() {
-    this.loadingSignal.set(true);
-
     const month = this.reportForm.get('month')?.value;
     const year = this.reportForm.get('year')?.value;
     const employeeId = this.reportForm.get('employeeId')?.value;
+
+    if (!month || !year) {
+      this.previewSignal.set(null);
+      return;
+    }
+
+    this.loadingSignal.set(true);
 
     this.reportsService.getReportPreview(month, year, employeeId || undefined).subscribe({
       next: (preview) => {
@@ -123,30 +126,32 @@ export class ReportsPage {
     const employeeId = this.reportForm.get('employeeId')?.value;
 
     this.reportsService.generateReport(month, year, format, employeeId || undefined).subscribe({
-      next: (blob: Blob) => {
-        // Descargar
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
+      next: async (response) => {
         const monthName = this.months.find(m => m.value === month)?.label || month;
-        link.download = `reporte-${monthName}-${year}.${format === 'PDF' ? 'pdf' : 'xlsx'}`;
-        link.click();
+        const fallbackFileName = `reporte-${monthName}-${year}.${format === 'PDF' ? 'pdf' : 'xlsx'}`;
 
-        // Agregar a historial
-        const report: GeneratedReport = {
-          id: Date.now().toString(),
-          fileName: link.download,
-          format: format,
-          generatedAt: new Date().toISOString(),
-          month,
-          year,
-          employeeName: employeeId
-            ? this.employees().find(e => e.id === employeeId)?.name
-            : undefined
-        };
-        this.generatedReportsSignal.update(reports => [report, ...reports]);
+        try {
+          await downloadBlobResponse(response, fallbackFileName);
 
-        this.snackBar.open('Reporte generado exitosamente', 'Ok', { duration: 3000 });
-        this.generatingSignal.set(false);
+          const report: GeneratedReport = {
+            id: Date.now().toString(),
+            fileName: fallbackFileName,
+            format,
+            generatedAt: new Date().toISOString(),
+            month,
+            year,
+            employeeName: employeeId
+              ? this.employees().find(e => e.id === employeeId)?.name
+              : undefined
+          };
+          this.generatedReportsSignal.update(reports => [report, ...reports]);
+
+          this.snackBar.open('Reporte generado exitosamente', 'Ok', { duration: 3000 });
+        } catch (err: any) {
+          this.snackBar.open(err?.message ?? 'Error al generar reporte', 'Cerrar', { duration: 5000 });
+        } finally {
+          this.generatingSignal.set(false);
+        }
       },
       error: (error) => {
         console.error('Error generating report:', error);
@@ -157,7 +162,12 @@ export class ReportsPage {
   }
 
   downloadReport(report: GeneratedReport) {
-    // En una implementación real, aquí se descargaría del servidor
-    this.snackBar.open('Descargando: ' + report.fileName, 'Ok', { duration: 2000 });
+    // Session-only history — there's no persisted-report endpoint to re-fetch from
+    // yet (tracked separately). Re-download isn't possible; say so instead of lying.
+    this.snackBar.open(
+      'Este reporte ya no está disponible para volver a descargar — genera uno nuevo.',
+      'Ok',
+      { duration: 4000 }
+    );
   }
 }

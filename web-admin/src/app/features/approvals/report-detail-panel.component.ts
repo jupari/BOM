@@ -12,6 +12,7 @@ import { ReportDetail } from './approvals.service';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { CurrencyFormatPipe } from '../../shared/pipes/currency-format.pipe';
 import { CategoryLabelPipe } from '../../shared/pipes/category-label.pipe';
+import { normalizeReportStatus } from '../../shared/utils/status.util';
 
 @Component({
   selector: 'app-report-detail-panel',
@@ -104,7 +105,7 @@ import { CategoryLabelPipe } from '../../shared/pipes/category-label.pipe';
       <mat-divider></mat-divider>
 
       <!-- Actions -->
-      <div class="actions-section" *ngIf="report.status === 'SUBMITTED'">
+      <div class="actions-section" *ngIf="isSubmitted">
         <button mat-raised-button color="primary" (click)="onApprove()" [disabled]="processing()">
           <mat-spinner diameter="20" *ngIf="processing()"></mat-spinner>
           <span *ngIf="!processing()"><mat-icon>check</mat-icon>Aprobar</span>
@@ -117,7 +118,7 @@ import { CategoryLabelPipe } from '../../shared/pipes/category-label.pipe';
       </div>
 
       <!-- Reject Form -->
-      <div class="reject-section" *ngIf="showRejectForm() && report.status === 'SUBMITTED'">
+      <div class="reject-section" *ngIf="showRejectForm() && isSubmitted">
         <form [formGroup]="rejectForm" (ngSubmit)="onReject()">
           <mat-form-field appearance="fill" class="full-width">
             <mat-label>Comentario de rechazo</mat-label>
@@ -143,7 +144,7 @@ import { CategoryLabelPipe } from '../../shared/pipes/category-label.pipe';
       </div>
 
       <!-- Rejection Info -->
-      <div class="rejection-info" *ngIf="report.status === 'REJECTED' && report.rejectionComment">
+      <div class="rejection-info" *ngIf="isRejected && report.rejectionComment">
         <mat-icon>info</mat-icon>
         <div>
           <p class="label">Motivo del rechazo:</p>
@@ -384,6 +385,17 @@ export class ReportDetailPanelComponent {
     this.rejectForm = this.fb.group({
       comment: ['', [Validators.required, Validators.minLength(10)]]
     });
+  }
+
+  // The backend serializes report status in PascalCase ("Submitted"), not the
+  // "SUBMITTED" this panel used to compare against directly — that mismatch meant
+  // Aprobar/Rechazar never rendered for a pending report.
+  get isSubmitted(): boolean {
+    return normalizeReportStatus(this.report?.status) === 'SUBMITTED';
+  }
+
+  get isRejected(): boolean {
+    return normalizeReportStatus(this.report?.status) === 'REJECTED';
   }
 
   toggleRejectForm() {

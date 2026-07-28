@@ -12,15 +12,20 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ExpensesService, Expense, ExpenseFilters } from './expenses.service';
+import { CategoriesStore } from '../categories/categories.store';
+import { FieldAgentsService, FieldAgent } from '../field-agents/field-agents.service';
 import { CurrencyFormatPipe } from '../../shared/pipes/currency-format.pipe';
 import { CategoryLabelPipe } from '../../shared/pipes/category-label.pipe';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
 import { ReceiptViewerComponent } from '../../shared/components/receipt-viewer.component';
 import { ExpenseDetailModalComponent } from './expense-detail-modal.component';
+import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/components/searchable-select/searchable-select.component';
+import { downloadBlobResponse } from '../../shared/utils/download.util';
 
 @Component({
   selector: 'app-expenses',
@@ -39,10 +44,12 @@ import { ExpenseDetailModalComponent } from './expense-detail-modal.component';
     MatNativeDateModule,
     MatSelectModule,
     MatChipsModule,
+    MatCheckboxModule,
     MatProgressSpinnerModule,
     CurrencyFormatPipe,
     CategoryLabelPipe,
-    StatusBadgeComponent
+    StatusBadgeComponent,
+    SearchableSelectComponent
   ],
   templateUrl: './expenses.page.html'
 })
@@ -50,15 +57,24 @@ export class ExpensesPage {
   Math = Math;
 
   private expensesService = inject(ExpensesService);
+  private fieldAgentsService = inject(FieldAgentsService);
+  categoriesStore = inject(CategoriesStore);
   private fb = inject(FormBuilder);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
 
   private expensesSignal = signal<Expense[]>([]);
   private loadingSignal = signal(false);
+  private exportingSignal = signal(false);
+  private employeesSignal = signal<FieldAgent[]>([]);
 
   expenses = this.expensesSignal.asReadonly();
   loading = this.loadingSignal.asReadonly();
+  exporting = this.exportingSignal.asReadonly();
+
+  employeeOptions(): SearchableSelectOption[] {
+    return this.employeesSignal().map(e => ({ value: e.id, label: e.name }));
+  }
 
   displayedColumns = ['employeeName', 'category', 'amount', 'date', 'reportStatus', 'policyViolation', 'actions'];
 
@@ -69,15 +85,6 @@ export class ExpensesPage {
 
   // Filters
   filterForm: FormGroup;
-
-  categories = [
-    { value: 'TRANSPORTE', label: 'Transporte' },
-    { value: 'ALIMENTACION', label: 'Alimentación' },
-    { value: 'ALOJAMIENTO', label: 'Alojamiento' },
-    { value: 'VISITA_CLIENTE', label: 'Visita Cliente' },
-    { value: 'COMBUSTIBLE', label: 'Combustible' },
-    { value: 'OTRO', label: 'Otro' }
-  ];
 
   statuses = [
     { value: 'DRAFT', label: 'Borrador' },
@@ -95,20 +102,29 @@ export class ExpensesPage {
       statuses: [''],
       minAmount: [''],
       maxAmount: [''],
+      employeeId: [''],
+      policyViolationOnly: [false],
       sortBy: ['date'],
       sortOrder: ['desc']
     });
 
+    this.categoriesStore.load();
+    this.loadEmployees();
     this.loadExpenses();
   }
 
-  loadExpenses() {
-    this.loadingSignal.set(true);
+  private loadEmployees() {
+    this.fieldAgentsService.getFieldAgents(1, 500, undefined, undefined, undefined, true).subscribe({
+      next: (res) => this.employeesSignal.set(res.items),
+      error: () => {}
+    });
+  }
 
+  private buildFilters(): ExpenseFilters {
     const categoriesVal = this.filterForm.get('categories')?.value;
     const statusesVal = this.filterForm.get('statuses')?.value;
 
-    const filters: ExpenseFilters = {
+    return {
       search: this.filterForm.get('search')?.value || undefined,
       startDate: this.filterForm.get('startDate')?.value || undefined,
       endDate: this.filterForm.get('endDate')?.value || undefined,
@@ -116,12 +132,18 @@ export class ExpensesPage {
       statuses: statusesVal && statusesVal !== '' ? String(statusesVal) : undefined,
       minAmount: this.filterForm.get('minAmount')?.value || undefined,
       maxAmount: this.filterForm.get('maxAmount')?.value || undefined,
+      employeeId: this.filterForm.get('employeeId')?.value || undefined,
+      policyViolationOnly: this.filterForm.get('policyViolationOnly')?.value || undefined,
       sortBy: this.filterForm.get('sortBy')?.value,
       sortOrder: this.filterForm.get('sortOrder')?.value
     };
+  }
+
+  loadExpenses() {
+    this.loadingSignal.set(true);
 
     this.expensesService
-      .getExpenses(this.pageIndex() + 1, this.pageSize(), filters)
+      .getExpenses(this.pageIndex() + 1, this.pageSize(), this.buildFilters())
       .subscribe({
         next: (response) => {
           this.expensesSignal.set(response.items);
@@ -166,40 +188,30 @@ export class ExpensesPage {
   }
 
   exportToExcel() {
-    this.loadingSignal.set(true);
+    this.exportingSignal.set(true);
 
-    const exportCats = this.filterForm.get('categories')?.value;
-    const exportSts = this.filterForm.get('statuses')?.value;
-
-    const filters: ExpenseFilters = {
-      search: this.filterForm.get('search')?.value || undefined,
-      startDate: this.filterForm.get('startDate')?.value || undefined,
-      endDate: this.filterForm.get('endDate')?.value || undefined,
-      categories: exportCats && exportCats !== '' ? String(exportCats) : undefined,
-      statuses: exportSts && exportSts !== '' ? String(exportSts) : undefined,
-      minAmount: this.filterForm.get('minAmount')?.value || undefined,
-      maxAmount: this.filterForm.get('maxAmount')?.value || undefined
-    };
-
-    this.expensesService.exportToExcel(filters).subscribe({
-      next: (blob: any) => {
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `gastos-${new Date().toISOString().split('T')[0]}.xlsx`;
-        link.click();
-        this.snackBar.open('Archivo descargado exitosamente', 'Ok', { duration: 3000 });
-        this.loadingSignal.set(false);
+    this.expensesService.exportExpenses('excel', this.buildFilters()).subscribe({
+      next: async (response) => {
+        try {
+          await downloadBlobResponse(response, `gastos-${new Date().toISOString().split('T')[0]}.xlsx`);
+          this.snackBar.open('Archivo descargado exitosamente', 'Ok', { duration: 3000 });
+        } catch (err: any) {
+          this.snackBar.open(err?.message ?? 'Error al exportar', 'Cerrar', { duration: 5000 });
+        } finally {
+          this.exportingSignal.set(false);
+        }
       },
       error: (error) => {
         console.error('Error exporting:', error);
         this.snackBar.open('Error al exportar', 'Cerrar', { duration: 5000 });
-        this.loadingSignal.set(false);
+        this.exportingSignal.set(false);
       }
     });
   }
 
   clearFilters() {
     this.filterForm.reset({
+      policyViolationOnly: false,
       sortBy: 'date',
       sortOrder: 'desc'
     });

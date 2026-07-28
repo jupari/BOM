@@ -18,16 +18,8 @@ import { GooglePlaceAutocompleteDirective, PlaceSelectedEvent } from '../../shar
 import { CountryCodePickerComponent } from '../../shared/components/country-code-picker/country-code-picker.component';
 import { SearchableSelectComponent, SearchableSelectOption } from '../../shared/components/searchable-select/searchable-select.component';
 import { splitPhone, combinePhone } from '../../shared/utils/phone.util';
+import { ColumnDef } from '../../shared/models/column-def';
 import { environment } from '../../../environments/environment';
-
-export interface ColumnDef {
-  key: string;
-  label: string;
-  filterParam?: string;
-  filterType?: 'text' | 'select';
-  align?: 'left' | 'center';
-  selectOptions?: { value: string; label: string }[];
-}
 
 @Component({
   selector: 'app-customers',

@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { StatusBadgePipe } from '../pipes/status-badge.pipe';
+import { normalizeReportStatus } from '../utils/status.util';
 
 @Component({
   selector: 'app-status-badge',
@@ -66,6 +67,6 @@ export class StatusBadgeComponent {
       APPROVED: 'approved',
       REJECTED: 'rejected'
     };
-    return classMap[this.status] || 'neutral';
+    return classMap[normalizeReportStatus(this.status)] || 'neutral';
   }
 }

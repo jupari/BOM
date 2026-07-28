@@ -1,4 +1,4 @@
-import { Component, signal, effect, inject } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -51,9 +51,11 @@ export class DashboardPage {
   todayLabel: string = this.formatDate(new Date());
 
   constructor() {
-    effect(() => {
-      this.loadDashboardData();
-    }, { allowSignalWrites: true });
+    // This used to be wrapped in an effect() with no signal reads inside it —
+    // it never had a reactive dependency, so it only ever ran once at startup
+    // anyway. A plain call says that plainly instead of implying reactivity
+    // that isn't there.
+    this.loadDashboardData();
   }
 
   loadDashboardData() {

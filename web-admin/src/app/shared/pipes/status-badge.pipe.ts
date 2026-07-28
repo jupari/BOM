@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { normalizeReportStatus } from '../utils/status.util';
 
 export interface StatusConfig {
   label: string;
@@ -40,6 +41,6 @@ export class StatusBadgePipe implements PipeTransform {
   };
 
   transform(status: string): StatusConfig {
-    return this.statusMap[status] || this.statusMap['DRAFT'];
+    return this.statusMap[normalizeReportStatus(status)] || this.statusMap['DRAFT'];
   }
 }

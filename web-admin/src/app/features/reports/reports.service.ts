@@ -1,7 +1,6 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs/operators';
-import { environment } from '../../../environments/environment';
+import { ApiClientService } from '../../core/api/api-client.service';
 
 export interface CategorySummary {
   category: string;
@@ -35,56 +34,26 @@ export interface GeneratedReport {
   providedIn: 'root'
 })
 export class ReportsService {
-  private readonly apiUrl = environment.apiUrl;
+  private api = inject(ApiClientService);
 
-  constructor(private http: HttpClient) {}
+  getReportPreview(month: number, year: number, employeeId?: string) {
+    const params: any = { month, year };
+    if (employeeId) params.employeeId = employeeId;
 
-  getReportPreview(
-    month: number,
-    year: number,
-    employeeId?: string
-  ) {
-    let params = new HttpParams()
-      .set('month', month)
-      .set('year', year);
-
-    if (employeeId) {
-      params = params.set('employeeId', employeeId);
-    }
-
-    return this.http.get<ReportPreview>(
-      `${this.apiUrl}/admin/reports/preview`,
-      { params }
-    );
+    return this.api.get<ReportPreview>('/admin/reports/preview', params);
   }
 
-  generateReport(
-    month: number,
-    year: number,
-    format: 'PDF' | 'EXCEL',
-    employeeId?: string
-  ) {
-    let params = new HttpParams()
-      .set('month', month)
-      .set('year', year)
-      .set('format', format);
+  /** Returns the full HttpResponse<Blob> — pass it to downloadBlobResponse() to save the file. */
+  generateReport(month: number, year: number, format: 'PDF' | 'EXCEL', employeeId?: string) {
+    const params: any = { month, year, format };
+    if (employeeId) params.employeeId = employeeId;
 
-    if (employeeId) {
-      params = params.set('employeeId', employeeId);
-    }
-
-    return this.http.get(
-      `${this.apiUrl}/admin/reports/generate`,
-      {
-        params,
-        responseType: 'blob'
-      }
-    );
+    return this.api.getBlob('/admin/reports/generate', params);
   }
 
   getEmployees() {
-    return this.http.get<any>(`${this.apiUrl}/admin/users?pageSize=1000`).pipe(
-      map((response: any) => Array.isArray(response) ? response : response?.items ?? [])
+    return this.api.get<any>('/admin/users', { pageSize: 1000 }).pipe(
+      map((response: any) => (Array.isArray(response) ? response : response?.items ?? []))
     );
   }
 }

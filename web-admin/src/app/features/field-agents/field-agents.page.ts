@@ -6,15 +6,7 @@ import { FieldAgentsService, FieldAgent, CreateFieldAgentRequest } from './field
 import { businessNameValidator, phoneNumberValidator, strictEmailValidator } from '../../shared/validators/customer.validators';
 import { CountryCodePickerComponent } from '../../shared/components/country-code-picker/country-code-picker.component';
 import { splitPhone, combinePhone } from '../../shared/utils/phone.util';
-
-export interface ColumnDef {
-  key: string;
-  label: string;
-  filterParam?: string;
-  filterType?: 'text' | 'select';
-  align?: 'left' | 'center';
-  selectOptions?: { value: string; label: string }[];
-}
+import { ColumnDef } from '../../shared/models/column-def';
 
 @Component({
   selector: 'app-field-agents',

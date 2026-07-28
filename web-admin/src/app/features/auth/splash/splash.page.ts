@@ -33,7 +33,7 @@ import { AuthService } from '../../../core/auth/auth.service';
             <line x1="26" y1="84" x2="94" y2="84" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
           </svg>
         </div>
-        <h1>Business Operations Manager</h1>
+        <h1>Kontrol Capital</h1>
         <p>Cargando...</p>
         <div class="spinner"></div>
       </div>

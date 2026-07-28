@@ -25,6 +25,8 @@ export interface ExpenseFilters {
   statuses?: string;
   minAmount?: number;
   maxAmount?: number;
+  employeeId?: string;
+  policyViolationOnly?: boolean;
   sortBy?: 'date' | 'amount';
   sortOrder?: 'asc' | 'desc';
 }
@@ -93,6 +95,8 @@ export class ExpensesService {
       if (filters.statuses) params.statuses = filters.statuses;
       if (filters.minAmount !== undefined) params.minAmount = filters.minAmount;
       if (filters.maxAmount !== undefined) params.maxAmount = filters.maxAmount;
+      if (filters.employeeId) params.employeeId = filters.employeeId;
+      if (filters.policyViolationOnly) params.policyViolationOnly = filters.policyViolationOnly;
       if (filters.sortBy) params.sortBy = filters.sortBy;
       if (filters.sortOrder) params.sortOrder = filters.sortOrder;
     }
@@ -122,8 +126,14 @@ export class ExpensesService {
     return this.api.delete(`/expenses/${expenseId}`);
   }
 
-  exportToExcel(filters?: ExpenseFilters) {
-    const params: any = {};
+  /**
+   * Was pointed at /expenses/export/excel, a route that never existed on the
+   * backend (404) — and even if it had, ApiClientService.get() can't request a
+   * blob. Now hits the real GET /expenses/export via getBlob(), reusing the same
+   * filters as the table so the export always matches what's on screen.
+   */
+  exportExpenses(format: 'excel' | 'csv', filters?: ExpenseFilters) {
+    const params: any = { format };
 
     if (filters) {
       if (filters.search) params.search = filters.search;
@@ -133,9 +143,11 @@ export class ExpensesService {
       if (filters.statuses) params.statuses = filters.statuses;
       if (filters.minAmount !== undefined) params.minAmount = filters.minAmount;
       if (filters.maxAmount !== undefined) params.maxAmount = filters.maxAmount;
+      if (filters.employeeId) params.employeeId = filters.employeeId;
+      if (filters.policyViolationOnly) params.policyViolationOnly = filters.policyViolationOnly;
     }
 
-    return this.api.get('/expenses/export/excel', params);
+    return this.api.getBlob('/expenses/export', params);
   }
 
   // Report Management Methods

@@ -13,6 +13,7 @@ export interface ReportSummary {
   expenseCount: number;
   submittedDate?: string;
   hasPolicyViolation?: boolean;
+  policyViolationSummary?: string;
 }
 
 export interface Expense {
