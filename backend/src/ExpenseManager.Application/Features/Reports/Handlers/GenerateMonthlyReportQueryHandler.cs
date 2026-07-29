@@ -17,11 +17,11 @@ public class GenerateMonthlyReportQueryHandler : IRequestHandler<GenerateMonthly
     {
         if (request.Format.ToLower() == "excel")
         {
-            return await _reportService.GenerateExcelAsync(request.UserId, request.CompanyId, request.Month, request.CompanyName, cancellationToken);
+            return await _reportService.GenerateExcelAsync(request.UserId, request.CompanyId, request.Month, request.CompanyName, request.Statuses, cancellationToken);
         }
         else
         {
-            return await _reportService.GeneratePdfAsync(request.UserId, request.CompanyId, request.Month, request.CompanyName, cancellationToken);
+            return await _reportService.GeneratePdfAsync(request.UserId, request.CompanyId, request.Month, request.CompanyName, request.Statuses, cancellationToken);
         }
     }
 }

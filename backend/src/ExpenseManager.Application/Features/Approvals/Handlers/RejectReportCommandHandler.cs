@@ -12,12 +12,14 @@ public class RejectReportCommandHandler : IRequestHandler<RejectReportCommand, A
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEmailService _emailService;
     private readonly INotificationService _notificationService;
+    private readonly IAuditService _auditService;
 
-    public RejectReportCommandHandler(IUnitOfWork unitOfWork, IEmailService emailService, INotificationService notificationService)
+    public RejectReportCommandHandler(IUnitOfWork unitOfWork, IEmailService emailService, INotificationService notificationService, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _emailService = emailService;
         _notificationService = notificationService;
+        _auditService = auditService;
     }
 
     public async Task<ApprovalResponse> Handle(RejectReportCommand request, CancellationToken cancellationToken)
@@ -61,6 +63,9 @@ public class RejectReportCommandHandler : IRequestHandler<RejectReportCommand, A
         _unitOfWork.ExpenseReports.Update(report);
         _unitOfWork.Approvals.Add(approval);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _auditService.LogAsync(approver.CompanyId, approver.Id, approver.Email, "ReportRejected",
+            entityType: "ExpenseReport", entityId: report.Id, details: request.Comment, cancellationToken: cancellationToken);
 
         var employee = await _unitOfWork.Users.GetByIdAsync(report.UserId, cancellationToken);
         if (employee != null)

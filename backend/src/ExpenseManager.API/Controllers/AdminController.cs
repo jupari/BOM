@@ -20,12 +20,14 @@ public class AdminController : ControllerBase
     private readonly IMediator _mediator;
     private readonly ILogger<AdminController> _logger;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
-    public AdminController(IMediator mediator, ILogger<AdminController> logger, IUnitOfWork unitOfWork)
+    public AdminController(IMediator mediator, ILogger<AdminController> logger, IUnitOfWork unitOfWork, IAuditService auditService)
     {
         _mediator = mediator;
         _logger = logger;
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     private Guid GetUserId()
@@ -48,48 +50,15 @@ public class AdminController : ControllerBase
         [FromQuery] Guid? userId,
         [FromQuery] int? year,
         [FromQuery] int? month,
-        [FromQuery] string? format = "pdf")
+        [FromQuery] string? format = "pdf",
+        [FromQuery] string? statuses = null)
     {
-        try
+        if (!userId.HasValue)
         {
-            if (!year.HasValue || !month.HasValue || year < 2000 || month < 1 || month > 12)
-            {
-                return BadRequest(new { error = "Invalid year or month" });
-            }
-
-            if (!userId.HasValue)
-            {
-                userId = GetUserId();
-            }
-
-            var reportMonth = new DateTime(year.Value, month.Value, 1);
-            var adminId = GetUserId();
-            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
-
-            var query = new GenerateMonthlyReportQuery
-            {
-                UserId = userId,
-                CompanyId = admin?.CompanyId ?? Guid.Empty,
-                Month = reportMonth,
-                Format = format ?? "pdf",
-                CompanyName = admin?.Name
-            };
-
-            var result = await _mediator.Send(query);
-
-            var contentType = query.Format.ToLower() == "excel"
-                ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                : "application/pdf";
-
-            var fileName = $"Gastos_{reportMonth:yyyyMM}.{(query.Format.ToLower() == "excel" ? "xlsx" : "pdf")}";
-
-            return File(result, contentType, fileName);
+            userId = GetUserId();
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error generating monthly report");
-            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
-        }
+
+        return await GenerateReportFileAsync(userId, year, month, format ?? "pdf", statuses);
     }
 
     [HttpGet("reports/preview")]
@@ -152,7 +121,18 @@ public class AdminController : ControllerBase
         [FromQuery] int? month,
         [FromQuery] int? year,
         [FromQuery] string? format = "EXCEL",
-        [FromQuery] Guid? employeeId = null)
+        [FromQuery] Guid? employeeId = null,
+        [FromQuery] string? statuses = null)
+    {
+        return await GenerateReportFileAsync(employeeId, year, month, format ?? "EXCEL", statuses);
+    }
+
+    /// <summary>
+    /// Shared by reports/monthly and reports/generate — both build the same
+    /// GenerateMonthlyReportQuery and stream back the same file, differing only
+    /// in their default UserId/format resolution above.
+    /// </summary>
+    private async Task<IActionResult> GenerateReportFileAsync(Guid? userId, int? year, int? month, string format, string? statusesCsv)
     {
         try
         {
@@ -163,17 +143,20 @@ public class AdminController : ControllerBase
 
             var adminId = GetUserId();
             var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            var company = admin != null ? await _unitOfWork.Companies.GetByIdAsync(admin.CompanyId, CancellationToken.None) : null;
 
             var reportMonth = new DateTime(year.Value, month.Value, 1);
-            var normalizedFormat = (format ?? "EXCEL").ToLower() == "pdf" ? "pdf" : "excel";
+            var normalizedFormat = format.ToLower() == "pdf" ? "pdf" : "excel";
+            var statuses = ParseStatuses(statusesCsv);
 
             var query = new GenerateMonthlyReportQuery
             {
-                UserId = employeeId,
+                UserId = userId,
                 CompanyId = admin?.CompanyId ?? Guid.Empty,
                 Month = reportMonth,
                 Format = normalizedFormat,
-                CompanyName = admin?.Name
+                CompanyName = company?.Name,
+                Statuses = statuses
             };
 
             var result = await _mediator.Send(query);
@@ -184,6 +167,12 @@ public class AdminController : ControllerBase
 
             var fileName = $"Gastos_{reportMonth:yyyyMM}.{(normalizedFormat == "pdf" ? "pdf" : "xlsx")}";
 
+            if (admin != null)
+            {
+                await _auditService.LogAsync(admin.CompanyId, admin.Id, admin.Email, "ReportExported",
+                    entityType: "ExpenseReport", details: $"format={normalizedFormat}; month={reportMonth:yyyy-MM}; userId={userId}", cancellationToken: CancellationToken.None);
+            }
+
             return File(result, contentType, fileName);
         }
         catch (Exception ex)
@@ -191,6 +180,20 @@ public class AdminController : ControllerBase
             _logger.LogError(ex, "Error generating report");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
         }
+    }
+
+    private static IEnumerable<ExpenseReportStatus>? ParseStatuses(string? statusesCsv)
+    {
+        if (string.IsNullOrWhiteSpace(statusesCsv)) return null;
+
+        var parsed = statusesCsv
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(s => Enum.TryParse<ExpenseReportStatus>(s, ignoreCase: true, out var status) ? status : (ExpenseReportStatus?)null)
+            .Where(s => s.HasValue)
+            .Select(s => s!.Value)
+            .ToList();
+
+        return parsed.Count > 0 ? parsed : null;
     }
 
     [HttpGet("stats/summary")]
@@ -395,6 +398,8 @@ public class AdminController : ControllerBase
             var command = new CreatePolicyCommand
             {
                 CompanyId = admin.CompanyId,
+                AdminUserId = admin.Id,
+                AdminEmail = admin.Email,
                 Category = request.Category,
                 MaxDailyAmount = request.MaxDailyAmount,
                 MaxPerExpense = request.MaxPerExpense,
@@ -438,6 +443,8 @@ public class AdminController : ControllerBase
             {
                 PolicyId = policyId,
                 CompanyId = admin.CompanyId,
+                AdminUserId = admin.Id,
+                AdminEmail = admin.Email,
                 MaxDailyAmount = request.MaxDailyAmount,
                 MaxPerExpense = request.MaxPerExpense,
                 RequiresReceiptAbove = request.RequiresReceiptAbove
@@ -476,7 +483,7 @@ public class AdminController : ControllerBase
                 return Unauthorized();
             }
 
-            var command = new DeletePolicyCommand { PolicyId = policyId, CompanyId = admin.CompanyId };
+            var command = new DeletePolicyCommand { PolicyId = policyId, CompanyId = admin.CompanyId, AdminUserId = admin.Id, AdminEmail = admin.Email };
             await _mediator.Send(command);
             return NoContent();
         }
@@ -1088,7 +1095,7 @@ public class AdminController : ControllerBase
 
     [HttpGet("audit-logs")]
     [Authorize(Roles = "Admin")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<AuditLogResponse>))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(AuditLogListResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetAuditLogs(
@@ -1096,7 +1103,11 @@ public class AdminController : ControllerBase
         [FromQuery] int pageSize = 20,
         [FromQuery] string? action = null,
         [FromQuery] DateTime? from = null,
-        [FromQuery] DateTime? to = null)
+        [FromQuery] DateTime? to = null,
+        [FromQuery] string? entityType = null,
+        [FromQuery] Guid? entityId = null,
+        [FromQuery] string? userEmail = null,
+        [FromQuery] string? detailsSearch = null)
     {
         try
         {
@@ -1111,7 +1122,11 @@ public class AdminController : ControllerBase
                 PageSize = pageSize,
                 Action = action,
                 From = from,
-                To = to
+                To = to,
+                EntityType = entityType,
+                EntityId = entityId,
+                UserEmail = userEmail,
+                DetailsSearch = detailsSearch
             };
 
             var result = await _mediator.Send(query);
@@ -1120,6 +1135,28 @@ public class AdminController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting audit logs");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    [HttpGet("audit-logs/actions")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<string>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetDistinctAuditActions()
+    {
+        try
+        {
+            var adminId = GetUserId();
+            var admin = await _unitOfWork.Users.GetByIdAsync(adminId, CancellationToken.None);
+            if (admin == null) return Unauthorized();
+
+            var result = await _mediator.Send(new GetDistinctAuditActionsQuery { CompanyId = admin.CompanyId });
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting distinct audit actions");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
         }
     }

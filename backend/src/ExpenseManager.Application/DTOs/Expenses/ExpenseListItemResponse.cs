@@ -13,6 +13,8 @@ public class ExpenseListItemResponse
     public decimal? KmTraveled { get; set; }
     public string EmployeeName { get; set; } = string.Empty;
     public string ReportStatus { get; set; } = string.Empty;
+    public bool PolicyViolation { get; set; }
+    public string? ViolationMessage { get; set; }
 }
 
 public class ExpenseListResponse

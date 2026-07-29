@@ -8,10 +8,12 @@ namespace ExpenseManager.Application.Features.Expenses.Handlers;
 public class DeleteExpenseCommandHandler : IRequestHandler<DeleteExpenseCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
-    public DeleteExpenseCommandHandler(IUnitOfWork unitOfWork)
+    public DeleteExpenseCommandHandler(IUnitOfWork unitOfWork, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     public async Task<bool> Handle(DeleteExpenseCommand request, CancellationToken cancellationToken)
@@ -37,6 +39,15 @@ public class DeleteExpenseCommandHandler : IRequestHandler<DeleteExpenseCommand,
 
         _unitOfWork.Expenses.Delete(expense);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // This is a hard delete — the audit row is the only trace this expense ever existed.
+        if (report.User != null)
+        {
+            await _auditService.LogAsync(report.User.CompanyId, report.User.Id, report.User.Email, "ExpenseDeleted",
+                entityType: "Expense", entityId: expense.Id,
+                details: $"amount={expense.Amount}; category={expense.Category}; reportId={report.Id}",
+                cancellationToken: cancellationToken);
+        }
 
         return true;
     }

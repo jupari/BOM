@@ -11,6 +11,11 @@ public class ExpenseResponse
     public string Description { get; set; } = string.Empty;
     public string? ReceiptUrl { get; set; }
     public decimal? KmTraveled { get; set; }
+
+    /// <summary>Read-only, derived from OcrDataJson at response time — not a stored column.</summary>
+    public string? Merchant { get; set; }
+    public decimal? TaxAmount { get; set; }
+
     public bool PolicyViolation { get; set; }
     public string? ViolationMessage { get; set; }
     public DateTime CreatedAt { get; set; }

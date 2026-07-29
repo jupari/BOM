@@ -536,6 +536,9 @@ public class ExpenseManagerDbContext : DbContext
             entity.Property(e => e.IpAddress).HasMaxLength(64);
             entity.HasIndex(e => new { e.CompanyId, e.CreatedAt });
             entity.HasIndex(e => new { e.CompanyId, e.Action });
+            // Supports "everything that happened to entity X" — filtering by EntityType+EntityId
+            // without this scans the whole company's audit history.
+            entity.HasIndex(e => new { e.CompanyId, e.EntityType, e.EntityId, e.CreatedAt });
         });
 
         // RolePermission configuration

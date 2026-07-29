@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "kontrolcapital-fb0d9"
+  },
+  "targets": {
+    "kontrolcapital-fb0d9": {
+      "hosting": {
+        "landing": ["kc-landing"]
+      }
+    }
+  }
+}

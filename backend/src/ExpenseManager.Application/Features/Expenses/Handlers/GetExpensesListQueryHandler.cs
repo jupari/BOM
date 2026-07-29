@@ -9,10 +9,12 @@ namespace ExpenseManager.Application.Features.Expenses.Handlers;
 public class GetExpensesListQueryHandler : IRequestHandler<GetExpensesListQuery, ExpenseListResponse>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IReceiptUrlResolver _urlResolver;
 
-    public GetExpensesListQueryHandler(IUnitOfWork unitOfWork)
+    public GetExpensesListQueryHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver)
     {
         _unitOfWork = unitOfWork;
+        _urlResolver = urlResolver;
     }
 
     public async Task<ExpenseListResponse> Handle(GetExpensesListQuery request, CancellationToken cancellationToken)
@@ -47,6 +49,8 @@ public class GetExpensesListQueryHandler : IRequestHandler<GetExpensesListQuery,
                 (request.MaxAmount == null || x.Expense.Amount <= request.MaxAmount) &&
                 (categoryFilter == null || categoryFilter.Count == 0 || categoryFilter.Contains(x.Expense.Category.ToUpper())) &&
                 (statusFilter == null || statusFilter.Count == 0 || statusFilter.Contains(x.Report.Status.ToString().ToUpper())) &&
+                (request.EmployeeId == null || x.Report.UserId == request.EmployeeId) &&
+                (request.PolicyViolationOnly != true || x.Expense.PolicyViolation) &&
                 (string.IsNullOrEmpty(request.Search) ||
                     x.Expense.Description.Contains(request.Search, StringComparison.OrdinalIgnoreCase) ||
                     (x.Report.User?.Name ?? string.Empty).Contains(request.Search, StringComparison.OrdinalIgnoreCase))
@@ -77,10 +81,12 @@ public class GetExpensesListQueryHandler : IRequestHandler<GetExpensesListQuery,
             Currency = x.Expense.Currency,
             Date = x.Expense.ExpenseDate,
             Description = x.Expense.Description,
-            ReceiptUrl = x.Expense.ReceiptUrl,
+            ReceiptUrl = _urlResolver.Resolve(x.Expense.ReceiptUrl),
             KmTraveled = x.Expense.KmTraveled,
             EmployeeName = x.Report.User?.Name ?? string.Empty,
-            ReportStatus = x.Report.Status.ToString().ToUpper()
+            ReportStatus = x.Report.Status.ToString().ToUpper(),
+            PolicyViolation = x.Expense.PolicyViolation,
+            ViolationMessage = x.Expense.ViolationMessage
         }).ToList();
 
         return new ExpenseListResponse

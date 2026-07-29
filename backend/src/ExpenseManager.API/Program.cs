@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Threading.RateLimiting;
 using ExpenseManager.Application;
 using ExpenseManager.Infrastructure;
 using ExpenseManager.Infrastructure.Persistence;
@@ -63,7 +64,7 @@ builder.Services.AddCors(options =>
             .SetIsOriginAllowed(origin =>
             {
                 var host = new Uri(origin).Host;
-                return host == "localhost" || host == "127.0.0.1";
+                return host == "localhost" || host == "127.0.0.1" || host == "kontrolcapital-fb0d9.web.app";
             })
             .AllowAnyMethod()
             .AllowAnyHeader()
@@ -112,6 +113,25 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+// Metered/billable endpoints (e.g. cloud vision OCR) get a per-user request cap
+// so a compromised token or a buggy client can't run up the bill.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("ocr", context =>
+    {
+        var userId = context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            ?? context.Connection.RemoteIpAddress?.ToString()
+            ?? "anonymous";
+        return RateLimitPartition.GetFixedWindowLimiter(userId, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
+    });
+});
+
 // MediatR + FluentValidation
 builder.Services.AddApplicationServices();
 
@@ -147,6 +167,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseRouting();
 
 app.UseCors("AllowAll");
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {

@@ -12,12 +12,14 @@ public class ApproveReportCommandHandler : IRequestHandler<ApproveReportCommand,
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEmailService _emailService;
     private readonly INotificationService _notificationService;
+    private readonly IAuditService _auditService;
 
-    public ApproveReportCommandHandler(IUnitOfWork unitOfWork, IEmailService emailService, INotificationService notificationService)
+    public ApproveReportCommandHandler(IUnitOfWork unitOfWork, IEmailService emailService, INotificationService notificationService, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _emailService = emailService;
         _notificationService = notificationService;
+        _auditService = auditService;
     }
 
     public async Task<ApprovalResponse> Handle(ApproveReportCommand request, CancellationToken cancellationToken)
@@ -55,6 +57,11 @@ public class ApproveReportCommandHandler : IRequestHandler<ApproveReportCommand,
         _unitOfWork.ExpenseReports.Update(report);
         _unitOfWork.Approvals.Add(approval);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _auditService.LogAsync(approver.CompanyId, approver.Id, approver.Email, "ReportApproved",
+            entityType: "ExpenseReport", entityId: report.Id,
+            details: $"totalAmount={report.Expenses.Sum(e => e.Amount)}; comment={approval.Comment}",
+            cancellationToken: cancellationToken);
 
         var employee = await _unitOfWork.Users.GetByIdAsync(report.UserId, cancellationToken);
         if (employee != null)

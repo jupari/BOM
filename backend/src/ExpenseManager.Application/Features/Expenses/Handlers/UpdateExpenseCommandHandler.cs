@@ -10,11 +10,13 @@ public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand,
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IReceiptUrlResolver _urlResolver;
+    private readonly IAuditService _auditService;
 
-    public UpdateExpenseCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver)
+    public UpdateExpenseCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _urlResolver = urlResolver;
+        _auditService = auditService;
     }
 
     public async Task<ExpenseResponse> Handle(UpdateExpenseCommand request, CancellationToken cancellationToken)
@@ -38,6 +40,9 @@ public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand,
             throw new InvalidOperationException($"Cannot update expenses in a report with status {report.Status}");
         }
 
+        var previousAmount = expense.Amount;
+        var previousCategory = expense.Category;
+
         // Update expense
         expense.Category = request.Category;
         expense.Amount = request.Amount;
@@ -49,6 +54,14 @@ public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand,
 
         _unitOfWork.Expenses.Update(expense);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        if (report.User != null)
+        {
+            await _auditService.LogAsync(report.User.CompanyId, report.User.Id, report.User.Email, "ExpenseUpdated",
+                entityType: "Expense", entityId: expense.Id,
+                details: $"amount={previousAmount}->{expense.Amount}; category={previousCategory}->{expense.Category}",
+                cancellationToken: cancellationToken);
+        }
 
         return new ExpenseResponse
         {

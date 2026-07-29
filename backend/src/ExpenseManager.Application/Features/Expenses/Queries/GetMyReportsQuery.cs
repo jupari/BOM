@@ -3,7 +3,7 @@ using ExpenseManager.Application.DTOs.Expenses;
 
 namespace ExpenseManager.Application.Features.Expenses.Queries;
 
-public class GetMyReportsQuery : IRequest<List<ExpenseReportResponse>>
+public class GetMyReportsQuery : IRequest<ExpenseReportListResponse>
 {
     public Guid UserId { get; set; }
     public int PageNumber { get; set; } = 1;

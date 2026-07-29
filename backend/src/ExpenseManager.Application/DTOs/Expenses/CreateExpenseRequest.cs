@@ -15,6 +15,9 @@ public class CreateExpenseRequest
     public string Description { get; set; } = string.Empty;
     public decimal? KmTraveled { get; set; }
 
+    /// <summary>Raw extraction result from POST /expenses/ocr, echoed back at create time for audit. Not user-editable data — corrections live in Category/Amount/etc.</summary>
+    public string? OcrDataJson { get; set; }
+
     public static ValidationResult? ValidateReportId(Guid reportId, ValidationContext context)
     {
         if (reportId == Guid.Empty)

@@ -10,12 +10,14 @@ public class UploadReceiptCommandHandler : IRequestHandler<UploadReceiptCommand,
     private readonly IUnitOfWork _unitOfWork;
     private readonly IStorageService _storageService;
     private readonly IReceiptUrlResolver _urlResolver;
+    private readonly IAuditService _auditService;
 
-    public UploadReceiptCommandHandler(IUnitOfWork unitOfWork, IStorageService storageService, IReceiptUrlResolver urlResolver)
+    public UploadReceiptCommandHandler(IUnitOfWork unitOfWork, IStorageService storageService, IReceiptUrlResolver urlResolver, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _storageService = storageService;
         _urlResolver = urlResolver;
+        _auditService = auditService;
     }
 
     public async Task<ExpenseResponse> Handle(UploadReceiptCommand request, CancellationToken cancellationToken)
@@ -51,6 +53,13 @@ public class UploadReceiptCommandHandler : IRequestHandler<UploadReceiptCommand,
 
         _unitOfWork.Expenses.Update(expense);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Supporting-document evidence — the piece "legalización" hinges on.
+        if (report.User != null)
+        {
+            await _auditService.LogAsync(report.User.CompanyId, report.User.Id, report.User.Email, "ReceiptUploaded",
+                entityType: "Expense", entityId: expense.Id, cancellationToken: cancellationToken);
+        }
 
         return new ExpenseResponse
         {

@@ -14,4 +14,5 @@ public class CreateExpenseCommand : IRequest<ExpenseResponse>
     public DateTime ExpenseDate { get; set; }
     public string Description { get; set; } = string.Empty;
     public decimal? KmTraveled { get; set; }
+    public string? OcrDataJson { get; set; }
 }

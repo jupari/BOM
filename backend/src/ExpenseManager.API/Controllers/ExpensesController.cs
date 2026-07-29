@@ -1,7 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
+using ExpenseManager.Application.Common;
 using ExpenseManager.Application.Features.Expenses.Commands;
 using ExpenseManager.Application.Features.Expenses.Queries;
 using ExpenseManager.Application.DTOs.Expenses;
@@ -19,12 +21,16 @@ public class ExpensesController : ControllerBase
     private readonly IMediator _mediator;
     private readonly ILogger<ExpensesController> _logger;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IReportService _reportService;
+    private readonly IAuditService _auditService;
 
-    public ExpensesController(IMediator mediator, ILogger<ExpensesController> logger, IUnitOfWork unitOfWork)
+    public ExpensesController(IMediator mediator, ILogger<ExpensesController> logger, IUnitOfWork unitOfWork, IReportService reportService, IAuditService auditService)
     {
         _mediator = mediator;
         _logger = logger;
         _unitOfWork = unitOfWork;
+        _reportService = reportService;
+        _auditService = auditService;
     }
 
     private Guid GetUserId()
@@ -87,6 +93,8 @@ public class ExpensesController : ControllerBase
         [FromQuery] string? statuses = null,
         [FromQuery] decimal? minAmount = null,
         [FromQuery] decimal? maxAmount = null,
+        [FromQuery] Guid? employeeId = null,
+        [FromQuery] bool? policyViolationOnly = null,
         [FromQuery] string sortBy = "date",
         [FromQuery] string sortOrder = "desc")
     {
@@ -115,6 +123,8 @@ public class ExpensesController : ControllerBase
                 Statuses = statuses,
                 MinAmount = minAmount,
                 MaxAmount = maxAmount,
+                EmployeeId = employeeId,
+                PolicyViolationOnly = policyViolationOnly,
                 SortBy = sortBy,
                 SortOrder = sortOrder
             };
@@ -125,6 +135,87 @@ public class ExpensesController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting expenses");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    // Reuses GetExpensesListQuery so the export always matches exactly what the
+    // table shows — the frontend used to call /expenses/export/excel, a route that
+    // never existed here at all (404).
+    [HttpGet("export")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ExportExpenses(
+        [FromQuery] string? search = null,
+        [FromQuery] string? startDate = null,
+        [FromQuery] string? endDate = null,
+        [FromQuery] string? categories = null,
+        [FromQuery] string? statuses = null,
+        [FromQuery] decimal? minAmount = null,
+        [FromQuery] decimal? maxAmount = null,
+        [FromQuery] Guid? employeeId = null,
+        [FromQuery] bool? policyViolationOnly = null,
+        [FromQuery] string format = "excel")
+    {
+        try
+        {
+            var userId = GetUserId();
+            var isPrivileged = User.IsInRole("Admin") || User.IsInRole("Approver");
+
+            var user = await _unitOfWork.Users.GetByIdAsync(userId, CancellationToken.None);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            var query = new GetExpensesListQuery
+            {
+                UserId = userId,
+                CompanyId = user.CompanyId,
+                IsPrivileged = isPrivileged,
+                PageNumber = 1,
+                PageSize = int.MaxValue,
+                Search = search,
+                StartDate = DateTime.TryParse(startDate, out var sd) ? sd : null,
+                EndDate = DateTime.TryParse(endDate, out var ed) ? ed : null,
+                Categories = categories,
+                Statuses = statuses,
+                MinAmount = minAmount,
+                MaxAmount = maxAmount,
+                EmployeeId = employeeId,
+                PolicyViolationOnly = policyViolationOnly,
+                SortBy = "date",
+                SortOrder = "desc"
+            };
+
+            var result = await _mediator.Send(query);
+            var normalizedFormat = (format ?? "excel").ToLower() == "csv" ? "csv" : "excel";
+
+            byte[] bytes;
+            string contentType;
+            string extension;
+
+            if (normalizedFormat == "csv")
+            {
+                bytes = ExpenseExportFormatter.ToCsv(result.Items);
+                contentType = "text/csv";
+                extension = "csv";
+            }
+            else
+            {
+                bytes = _reportService.GenerateExpenseListExcel(result.Items);
+                contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                extension = "xlsx";
+            }
+
+            await _auditService.LogAsync(user.CompanyId, user.Id, user.Email, "ExpensesExported",
+                entityType: "Expense", details: $"format={normalizedFormat}; count={result.Items.Count}", cancellationToken: CancellationToken.None);
+
+            return File(bytes, contentType, $"Gastos_{DateTime.UtcNow:yyyyMMdd_HHmmss}.{extension}");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error exporting expenses");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
         }
     }
@@ -156,7 +247,8 @@ public class ExpensesController : ControllerBase
                 Currency = request.Currency,
                 ExpenseDate = request.ExpenseDate,
                 Description = request.Description,
-                KmTraveled = request.KmTraveled
+                KmTraveled = request.KmTraveled,
+                OcrDataJson = request.OcrDataJson
             };
 
             var result = await _mediator.Send(command);
@@ -369,7 +461,7 @@ public class ExpensesController : ControllerBase
     }
 
     [HttpGet("reports")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<ExpenseReportResponse>))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ExpenseReportListResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetMyReports([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] Guid? userId = null)
     {
@@ -402,7 +494,7 @@ public class ExpensesController : ControllerBase
                 PageSize = pageSize
             };
             var result = await _mediator.Send(query);
-            return Ok(new { items = result, totalCount = result.Count });
+            return Ok(result);
         }
         catch (Exception ex)
         {
@@ -545,13 +637,19 @@ public class ExpensesController : ControllerBase
     }
 
     [HttpPost("ocr")]
-    [AllowAnonymous]
+    [Consumes("multipart/form-data")]
+    [EnableRateLimiting("ocr")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(OcrExtractResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> ExtractOcr()
     {
         try
         {
+            var userId = GetUserId();
+            var user = await _unitOfWork.Users.GetByIdAsync(userId, CancellationToken.None);
+            if (user == null) return Unauthorized();
+
             var files = Request.Form.Files;
 
             if (files.Count == 0)
@@ -577,7 +675,9 @@ public class ExpensesController : ControllerBase
             var command = new ExtractOcrCommand
             {
                 ImageData = imageData,
-                ContentType = file.ContentType
+                ContentType = file.ContentType,
+                CompanyId = user.CompanyId,
+                UserId = user.Id
             };
 
             var result = await _mediator.Send(command);

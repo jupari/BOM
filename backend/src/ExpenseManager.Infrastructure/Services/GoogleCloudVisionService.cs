@@ -26,7 +26,9 @@ public class GoogleCloudVisionService : IOcrService
         }
     }
 
-    public async Task<OcrExtractResponse> ExtractAsync(byte[] imageData, CancellationToken cancellationToken = default)
+    public bool IsAvailable => true;
+
+    public async Task<OcrExtractResponse> ExtractAsync(byte[] imageData, string contentType, OcrExtractContext context, CancellationToken cancellationToken = default)
     {
         var image = Image.FromBytes(imageData);
         var request = new AnnotateImageRequest
@@ -46,6 +48,8 @@ public class GoogleCloudVisionService : IOcrService
 
         var fullText = annotation.FullTextAnnotation?.Text ?? string.Empty;
         var extractedData = ExtractDataFromText(fullText);
+        extractedData.Provider = "GoogleVision";
+        extractedData.Currency = context.DefaultCurrency;
 
         return extractedData;
     }

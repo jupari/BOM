@@ -12,6 +12,7 @@ public class ApproveReportCommandHandlerTests
     private readonly Mock<IUnitOfWork> _mockUnitOfWork;
     private readonly Mock<IEmailService> _mockEmailService;
     private readonly Mock<INotificationService> _mockNotificationService;
+    private readonly Mock<IAuditService> _mockAuditService;
     private readonly ApproveReportCommandHandler _handler;
 
     public ApproveReportCommandHandlerTests()
@@ -19,7 +20,8 @@ public class ApproveReportCommandHandlerTests
         _mockUnitOfWork = new Mock<IUnitOfWork>();
         _mockEmailService = new Mock<IEmailService>();
         _mockNotificationService = new Mock<INotificationService>();
-        _handler = new ApproveReportCommandHandler(_mockUnitOfWork.Object, _mockEmailService.Object, _mockNotificationService.Object);
+        _mockAuditService = new Mock<IAuditService>();
+        _handler = new ApproveReportCommandHandler(_mockUnitOfWork.Object, _mockEmailService.Object, _mockNotificationService.Object, _mockAuditService.Object);
     }
 
     [Fact]
@@ -51,10 +53,19 @@ public class ApproveReportCommandHandlerTests
             Name = "Test User"
         };
 
+        var mockApprover = new User
+        {
+            Id = approverId,
+            Email = "approver@test.com",
+            Name = "Test Approver"
+        };
+
         _mockUnitOfWork.Setup(u => u.ExpenseReports.GetByIdAsync(reportId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(mockReport);
         _mockUnitOfWork.Setup(u => u.Users.GetByIdAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(mockUser);
+        _mockUnitOfWork.Setup(u => u.Users.GetByIdAsync(approverId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mockApprover);
         _mockUnitOfWork.Setup(u => u.Approvals.Add(It.IsAny<Approval>()));
         _mockUnitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
@@ -68,7 +79,7 @@ public class ApproveReportCommandHandlerTests
         Assert.NotNull(result);
         Assert.Equal(reportId, result.ReportId);
         Assert.Equal(approverId, result.ApproverId);
-        Assert.Equal("Approve", result.Action);
+        Assert.Equal("Approved", result.Action);
         _mockUnitOfWork.Verify(u => u.Approvals.Add(It.IsAny<Approval>()), Times.Once);
         _mockUnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }

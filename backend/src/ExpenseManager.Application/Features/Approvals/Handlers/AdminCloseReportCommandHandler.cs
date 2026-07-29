@@ -10,11 +10,13 @@ public class AdminCloseReportCommandHandler : IRequestHandler<AdminCloseReportCo
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IReceiptUrlResolver _urlResolver;
+    private readonly IAuditService _auditService;
 
-    public AdminCloseReportCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver)
+    public AdminCloseReportCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _urlResolver = urlResolver;
+        _auditService = auditService;
     }
 
     public async Task<ExpenseReportResponse> Handle(AdminCloseReportCommand request, CancellationToken cancellationToken)
@@ -30,12 +32,25 @@ public class AdminCloseReportCommandHandler : IRequestHandler<AdminCloseReportCo
             throw new InvalidOperationException($"Only Draft reports can be closed. Current status: {report.Status}");
         }
 
+        var admin = await _unitOfWork.Users.GetByIdAsync(request.AdminUserId, cancellationToken);
+
         report.Status = ExpenseReportStatus.Submitted;
         report.SubmittedAt = DateTime.UtcNow;
         report.UpdatedAt = DateTime.UtcNow;
 
         _unitOfWork.ExpenseReports.Update(report);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // This is a submit-on-behalf-of that bypasses the owner check and the
+        // "must have >=1 expense" rule that a normal Submit enforces — arguably the
+        // single most audit-worthy action in the lifecycle, so it's logged unconditionally.
+        if (admin != null)
+        {
+            await _auditService.LogAsync(admin.CompanyId, admin.Id, admin.Email, "ReportClosed",
+                entityType: "ExpenseReport", entityId: report.Id,
+                details: $"reportOwnerId={report.UserId}; expenseCount={report.Expenses.Count}",
+                cancellationToken: cancellationToken);
+        }
 
         return new ExpenseReportResponse
         {

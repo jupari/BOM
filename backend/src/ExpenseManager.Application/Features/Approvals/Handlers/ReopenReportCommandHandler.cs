@@ -10,11 +10,13 @@ public class ReopenReportCommandHandler : IRequestHandler<ReopenReportCommand, E
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IReceiptUrlResolver _urlResolver;
+    private readonly IAuditService _auditService;
 
-    public ReopenReportCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver)
+    public ReopenReportCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _urlResolver = urlResolver;
+        _auditService = auditService;
     }
 
     public async Task<ExpenseReportResponse> Handle(ReopenReportCommand request, CancellationToken cancellationToken)
@@ -35,11 +37,24 @@ public class ReopenReportCommandHandler : IRequestHandler<ReopenReportCommand, E
             throw new InvalidOperationException($"Only rejected reports can be reopened. Current status: {report.Status}");
         }
 
+        var priorRejectionComment = report.RejectionComment;
+
         report.Status = ExpenseReportStatus.Draft;
+        // Otherwise a report that's back in Draft still shows the rejection reason
+        // from before, as if it were still current.
+        report.RejectionComment = null;
         report.UpdatedAt = DateTime.UtcNow;
 
         _unitOfWork.ExpenseReports.Update(report);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        if (report.User != null)
+        {
+            await _auditService.LogAsync(report.User.CompanyId, report.User.Id, report.User.Email, "ReportReopened",
+                entityType: "ExpenseReport", entityId: report.Id,
+                details: string.IsNullOrWhiteSpace(priorRejectionComment) ? null : $"priorRejectionComment={priorRejectionComment}",
+                cancellationToken: cancellationToken);
+        }
 
         return new ExpenseReportResponse
         {

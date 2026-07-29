@@ -9,6 +9,19 @@ class ExpenseModel extends Equatable {
   final DateTime date;
   final String description;
   final String? receiptUrl;
+
+  /// Local device path of a picked-but-not-yet-uploaded receipt photo, used for
+  /// the in-app preview before the expense is created. Kept separate from
+  /// [receiptUrl], which after saving holds the remote resolved URL — mixing
+  /// the two made ConfirmExpense branch on kIsWeb to guess which one it had.
+  final String? localReceiptPath;
+  final String? merchant;
+  final double? taxAmount;
+
+  /// Raw OCR extraction (see OcrExtractionModel), echoed back to the server at
+  /// create time for audit — never parsed/displayed from here directly.
+  final String? ocrDataJson;
+
   final bool? policyViolation;
   final String? violationMessage;
 
@@ -21,6 +34,10 @@ class ExpenseModel extends Equatable {
     required this.date,
     required this.description,
     this.receiptUrl,
+    this.localReceiptPath,
+    this.merchant,
+    this.taxAmount,
+    this.ocrDataJson,
     this.policyViolation,
     this.violationMessage,
   });
@@ -44,6 +61,10 @@ class ExpenseModel extends Equatable {
     DateTime? date,
     String? description,
     String? receiptUrl,
+    String? localReceiptPath,
+    String? merchant,
+    double? taxAmount,
+    String? ocrDataJson,
     bool? policyViolation,
     String? violationMessage,
   }) {
@@ -56,6 +77,10 @@ class ExpenseModel extends Equatable {
       date: date ?? this.date,
       description: description ?? this.description,
       receiptUrl: receiptUrl ?? this.receiptUrl,
+      localReceiptPath: localReceiptPath ?? this.localReceiptPath,
+      merchant: merchant ?? this.merchant,
+      taxAmount: taxAmount ?? this.taxAmount,
+      ocrDataJson: ocrDataJson ?? this.ocrDataJson,
       policyViolation: policyViolation ?? this.policyViolation,
       violationMessage: violationMessage ?? this.violationMessage,
     );
@@ -71,6 +96,8 @@ class ExpenseModel extends Equatable {
       date: DateTime.parse((json['expenseDate'] ?? json['date']) as String),
       description: json['description'] as String? ?? '',
       receiptUrl: json['receiptUrl'] as String?,
+      merchant: json['merchant'] as String?,
+      taxAmount: (json['taxAmount'] as num?)?.toDouble(),
       policyViolation: json['policyViolation'] as bool?,
       violationMessage: json['violationMessage'] as String?,
     );
@@ -86,6 +113,8 @@ class ExpenseModel extends Equatable {
       'date': date.toIso8601String(),
       'description': description,
       'receiptUrl': receiptUrl,
+      'merchant': merchant,
+      'taxAmount': taxAmount,
       'policyViolation': policyViolation,
       'violationMessage': violationMessage,
     };
@@ -101,6 +130,10 @@ class ExpenseModel extends Equatable {
         date,
         description,
         receiptUrl,
+        localReceiptPath,
+        merchant,
+        taxAmount,
+        ocrDataJson,
         policyViolation,
         violationMessage,
       ];

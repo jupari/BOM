@@ -10,11 +10,13 @@ public class SubmitReportCommandHandler : IRequestHandler<SubmitReportCommand, E
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IReceiptUrlResolver _urlResolver;
+    private readonly IAuditService _auditService;
 
-    public SubmitReportCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver)
+    public SubmitReportCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _urlResolver = urlResolver;
+        _auditService = auditService;
     }
 
     public async Task<ExpenseReportResponse> Handle(SubmitReportCommand request, CancellationToken cancellationToken)
@@ -46,6 +48,16 @@ public class SubmitReportCommandHandler : IRequestHandler<SubmitReportCommand, E
 
         _unitOfWork.ExpenseReports.Update(report);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // request.Comment used to be accepted by the endpoint and silently discarded —
+        // there's no report field for it yet, so it's captured here in the audit trail.
+        if (report.User != null)
+        {
+            await _auditService.LogAsync(report.User.CompanyId, report.User.Id, report.User.Email, "ReportSubmitted",
+                entityType: "ExpenseReport", entityId: report.Id,
+                details: string.IsNullOrWhiteSpace(request.Comment) ? null : $"comment={request.Comment}",
+                cancellationToken: cancellationToken);
+        }
 
         return new ExpenseReportResponse
         {

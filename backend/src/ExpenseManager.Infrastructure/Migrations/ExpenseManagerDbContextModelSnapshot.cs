@@ -98,6 +98,8 @@ namespace ExpenseManager.Infrastructure.Migrations
 
                     b.HasIndex("CompanyId", "CreatedAt");
 
+                    b.HasIndex("CompanyId", "EntityType", "EntityId", "CreatedAt");
+
                     b.ToTable("AuditLogs");
                 });
 

@@ -17,6 +17,8 @@ public class GetExpensesListQuery : IRequest<ExpenseListResponse>
     public string? Statuses { get; set; }
     public decimal? MinAmount { get; set; }
     public decimal? MaxAmount { get; set; }
+    public Guid? EmployeeId { get; set; }
+    public bool? PolicyViolationOnly { get; set; }
     public string SortBy { get; set; } = "date";
     public string SortOrder { get; set; } = "desc";
 }

@@ -2,24 +2,19 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-# Copy solution and project files
 COPY ["ExpenseManager.sln", "./"]
 COPY ["src/ExpenseManager.API/ExpenseManager.API.csproj", "src/ExpenseManager.API/"]
 COPY ["src/ExpenseManager.Application/ExpenseManager.Application.csproj", "src/ExpenseManager.Application/"]
 COPY ["src/ExpenseManager.Domain/ExpenseManager.Domain.csproj", "src/ExpenseManager.Domain/"]
 COPY ["src/ExpenseManager.Infrastructure/ExpenseManager.Infrastructure.csproj", "src/ExpenseManager.Infrastructure/"]
 
-# Restore dependencies
-RUN dotnet restore "ExpenseManager.sln"
+RUN dotnet restore "src/ExpenseManager.API/ExpenseManager.API.csproj"
 
-# Copy source code
-COPY . .
+# Copy all source code
+COPY src/ src/
 
-# Build the application
-RUN dotnet build "ExpenseManager.sln" -c Release --no-restore
-
-# Publish the application
-RUN dotnet publish "src/ExpenseManager.API/ExpenseManager.API.csproj" -c Release -o /app/publish --no-build
+# Publish the application (includes build)
+RUN dotnet publish "src/ExpenseManager.API/ExpenseManager.API.csproj" -c Release -o /app/publish
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime

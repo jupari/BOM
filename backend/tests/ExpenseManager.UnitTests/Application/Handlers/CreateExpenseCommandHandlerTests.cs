@@ -1,5 +1,6 @@
 using Xunit;
 using Moq;
+using ExpenseManager.Application.DTOs.Expenses;
 using ExpenseManager.Application.Features.Expenses.Commands;
 using ExpenseManager.Application.Features.Expenses.Handlers;
 using ExpenseManager.Application.Interfaces;
@@ -10,12 +11,24 @@ namespace ExpenseManager.UnitTests.Application.Handlers;
 public class CreateExpenseCommandHandlerTests
 {
     private readonly Mock<IUnitOfWork> _mockUnitOfWork;
+    private readonly Mock<IReceiptUrlResolver> _mockUrlResolver;
+    private readonly Mock<IPolicyService> _mockPolicyService;
+    private readonly Mock<IAuditService> _mockAuditService;
     private readonly CreateExpenseCommandHandler _handler;
 
     public CreateExpenseCommandHandlerTests()
     {
         _mockUnitOfWork = new Mock<IUnitOfWork>();
-        _handler = new CreateExpenseCommandHandler(_mockUnitOfWork.Object);
+        _mockUrlResolver = new Mock<IReceiptUrlResolver>();
+        _mockPolicyService = new Mock<IPolicyService>();
+        _mockAuditService = new Mock<IAuditService>();
+
+        _mockUrlResolver.Setup(r => r.Resolve(It.IsAny<string?>())).Returns((string? s) => s);
+        _mockPolicyService
+            .Setup(p => p.ValidateExpenseAsync(It.IsAny<Guid>(), It.IsAny<CreateExpenseRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PolicyValidationResult());
+
+        _handler = new CreateExpenseCommandHandler(_mockUnitOfWork.Object, _mockUrlResolver.Object, _mockPolicyService.Object, _mockAuditService.Object);
     }
 
     [Fact]

@@ -5,7 +5,7 @@ using ExpenseManager.Application.Interfaces;
 
 namespace ExpenseManager.Application.Features.Expenses.Handlers;
 
-public class GetMyReportsQueryHandler : IRequestHandler<GetMyReportsQuery, List<ExpenseReportResponse>>
+public class GetMyReportsQueryHandler : IRequestHandler<GetMyReportsQuery, ExpenseReportListResponse>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IReceiptUrlResolver _urlResolver;
@@ -16,7 +16,7 @@ public class GetMyReportsQueryHandler : IRequestHandler<GetMyReportsQuery, List<
         _urlResolver = urlResolver;
     }
 
-    public async Task<List<ExpenseReportResponse>> Handle(GetMyReportsQuery request, CancellationToken cancellationToken)
+    public async Task<ExpenseReportListResponse> Handle(GetMyReportsQuery request, CancellationToken cancellationToken)
     {
         var reports = await _unitOfWork.ExpenseReports.GetByUserIdAsync(
             request.UserId,
@@ -24,7 +24,9 @@ public class GetMyReportsQueryHandler : IRequestHandler<GetMyReportsQuery, List<
             request.PageSize,
             cancellationToken);
 
-        return reports.Select(r => new ExpenseReportResponse
+        var totalCount = await _unitOfWork.ExpenseReports.CountByUserIdAsync(request.UserId, cancellationToken);
+
+        var items = reports.Select(r => new ExpenseReportResponse
         {
             Id = r.Id,
             UserId = r.UserId,
@@ -55,5 +57,13 @@ public class GetMyReportsQueryHandler : IRequestHandler<GetMyReportsQuery, List<
                 UpdatedAt = e.UpdatedAt
             }).ToList()
         }).ToList();
+
+        return new ExpenseReportListResponse
+        {
+            Items = items,
+            TotalCount = totalCount,
+            PageNumber = request.PageNumber,
+            PageSize = request.PageSize
+        };
     }
 }

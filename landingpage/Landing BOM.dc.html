@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: oklch(0.155 0.012 258); color: oklch(0.96 0.004 258); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: oklch(0.72 0.13 258); text-decoration: none; }
+  a:hover { color: oklch(0.82 0.11 258); }
+  [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+  [data-reveal].om-in { opacity: 1; transform: none; }
+  @keyframes bomFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  ::selection { background: oklch(0.55 0.16 258); color: white; }
+</style>
+</helmet>
+
+<div style="min-height: 100vh; background: oklch(0.155 0.012 258); overflow-x: hidden;">
+
+  <header style="position: sticky; top: 0; z-index: 50; backdrop-filter: blur(18px); background: oklch(0.155 0.012 258 / 0.78); border-bottom: 1px solid oklch(0.28 0.014 258 / 0.7);">
+    <nav style="max-width: 1240px; margin: 0 auto; padding: 0 32px; height: 68px; display: flex; align-items: center; gap: 40px;">
+      <div style="display: flex; align-items: center; gap: 11px;">
+        <div style="width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, oklch(0.52 0.16 258), oklch(0.58 0.15 152)); display: grid; place-items: center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9 9-9z" /><path d="M9 13l3-3 3 3" /></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; line-height: 1.15;">
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em;">Business Operations Manager</span>
+          <span style="font-size: 10.5px; font-weight: 500; color: oklch(0.66 0.02 258); letter-spacing: 0.06em; text-transform: uppercase;">Operaciones en un solo lugar</span>
+        </div>
+      </div>
+      <div style="flex: 1;"></div>
+      <div style="display: flex; align-items: center; gap: 28px; font-size: 13.5px; font-weight: 600; color: oklch(0.78 0.012 258);">
+        <a href="#modulos" style="color: oklch(0.78 0.012 258);">Módulos</a>
+        <a href="#campo" style="color: oklch(0.78 0.012 258);">App móvil</a>
+        <a href="#ia" style="color: oklch(0.78 0.012 258);">Insights IA</a>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; margin-left: 8px;">
+        <a href="#cta" style="font-size: 13.5px; font-weight: 600; color: oklch(0.86 0.01 258); padding: 9px 14px;">Iniciar sesión</a>
+        <a href="#cta" style="font-size: 13.5px; font-weight: 700; color: white; background: oklch(0.47 0.15 258); padding: 10px 18px; border-radius: 10px; border: 1px solid oklch(0.58 0.15 258);" style-hover="background: oklch(0.53 0.16 258);">{{ ctaShort }}</a>
+      </div>
+    </nav>
+  </header>
+
+  <section style="position: relative; padding: 96px 32px 0;">
+    <div style="position: absolute; top: -220px; left: 50%; transform: translateX(-50%); width: 1100px; height: 700px; background: radial-gradient(ellipse at center, oklch(0.45 0.17 258 / 0.42), transparent 66%); pointer-events: none;"></div>
+    <div style="position: absolute; top: 120px; right: -80px; width: 520px; height: 520px; background: radial-gradient(circle at center, oklch(0.5 0.14 152 / 0.2), transparent 68%); pointer-events: none;"></div>
+
+    <div style="position: relative; max-width: 1000px; margin: 0 auto; text-align: center;">
+      <div data-reveal style="display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px 7px 9px; border-radius: 999px; border: 1px solid oklch(0.34 0.03 258); background: oklch(0.21 0.015 258); font-size: 12.5px; font-weight: 600; color: oklch(0.82 0.02 258);">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: oklch(0.35 0.12 152); color: oklch(0.95 0.03 152); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">Nuevo</span>
+        Gastos, ventas, cartera y campo en una sola plataforma
+      </div>
+
+      <h1 data-reveal style="font-family: 'Space Grotesk', sans-serif; font-size: clamp(44px, 6.6vw, 88px); line-height: 0.98; font-weight: 700; letter-spacing: -0.035em; margin: 26px 0 0; text-wrap: balance;">
+        La operación de tu empresa,<br />
+        <span style="background: linear-gradient(100deg, oklch(0.78 0.13 258), oklch(0.85 0.12 152)); -webkit-background-clip: text; background-clip: text; color: transparent;">legalizada al instante</span>
+      </h1>
+
+      <p data-reveal style="max-width: 620px; margin: 26px auto 0; font-size: 18.5px; line-height: 1.55; color: oklch(0.76 0.014 258); text-wrap: pretty;">
+        Un solo sistema para legalizar gastos con OCR, controlar la fuerza de ventas, cobrar cartera y verificar visitas en campo. Con panel administrativo web y app móvil que funciona sin señal.
+      </p>
+
+      <div data-reveal style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px;">
+        <a href="#cta" style="display: inline-flex; align-items: center; gap: 9px; padding: 15px 26px; border-radius: 12px; background: oklch(0.47 0.15 258); border: 1px solid oklch(0.6 0.15 258); color: white; font-size: 15px; font-weight: 700; box-shadow: 0 14px 40px oklch(0.4 0.16 258 / 0.45);" style-hover="background: oklch(0.53 0.16 258);">
+          {{ ctaMain }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13" /><path d="M12 5l7 7-7 7" /></svg>
+        </a>
+        <a href="#modulos" style="display: inline-flex; align-items: center; gap: 9px; padding: 15px 24px; border-radius: 12px; background: oklch(0.22 0.015 258); border: 1px solid oklch(0.33 0.02 258); color: oklch(0.92 0.01 258); font-size: 15px; font-weight: 600;" style-hover="background: oklch(0.26 0.018 258);">
+          Ver los módulos
+        </a>
+      </div>
+
+      <p data-reveal style="margin-top: 18px; font-size: 12.5px; font-weight: 500; color: oklch(0.6 0.015 258); letter-spacing: 0.01em;">Implementación en 2 semanas · Sin tarjeta de crédito · Datos en tu propia nube</p>
+    </div>
+
+    <div data-reveal style="position: relative; max-width: 1160px; margin: 64px auto 0;">
+      <div style="border-radius: 20px; border: 1px solid oklch(0.32 0.018 258); background: oklch(0.2 0.014 258); padding: 10px; box-shadow: 0 50px 120px -30px oklch(0.1 0.02 258 / 0.9), 0 0 0 1px oklch(0.4 0.03 258 / 0.35);">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px 12px;">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: oklch(0.6 0.15 25);"></span>
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: oklch(0.72 0.13 85);"></span>
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: oklch(0.68 0.14 152);"></span>
+          <div style="margin-left: 12px; flex: 1; max-width: 320px; height: 22px; border-radius: 6px; background: oklch(0.25 0.014 258); display: flex; align-items: center; padding: 0 10px; font-size: 10.5px; font-family: ui-monospace, monospace; color: oklch(0.64 0.015 258);">app.bom.co/dashboard</div>
+        </div>
+        <img src="assets/dashboard.png" alt="Panel administrativo de Business Operations Manager" style="display: block; width: 100%; border-radius: 12px; border: 1px solid oklch(0.3 0.015 258);" />
+      </div>
+    </div>
+
+    <div data-reveal style="max-width: 1160px; margin: 46px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: oklch(0.28 0.015 258); border: 1px solid oklch(0.28 0.015 258); border-radius: 16px; overflow: hidden;">
+      <div style="background: oklch(0.185 0.013 258); padding: 24px 26px;">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em;">17</div>
+        <div style="margin-top: 5px; font-size: 12.5px; font-weight: 600; color: oklch(0.68 0.015 258);">vistas administrativas</div>
+      </div>
+      <div style="background: oklch(0.185 0.013 258); padding: 24px 26px;">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em;">-68<span style="font-size: 20px;">%</span></div>
+        <div style="margin-top: 5px; font-size: 12.5px; font-weight: 600; color: oklch(0.68 0.015 258);">tiempo de legalización</div>
+      </div>
+      <div style="background: oklch(0.185 0.013 258); padding: 24px 26px;">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em;">OCR</div>
+        <div style="margin-top: 5px; font-size: 12.5px; font-weight: 600; color: oklch(0.68 0.015 258);">lectura automática de recibos</div>
+      </div>
+      <div style="background: oklch(0.185 0.013 258); padding: 24px 26px;">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em;">Offline</div>
+        <div style="margin-top: 5px; font-size: 12.5px; font-weight: 600; color: oklch(0.68 0.015 258);">la app sincroniza al volver la señal</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modulos" style="position: relative; padding: 140px 32px 40px;">
+    <div style="max-width: 1160px; margin: 0 auto;">
+      <div data-reveal style="max-width: 700px;">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.7 0.11 152);">Módulos</span>
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 4vw, 52px); line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; margin: 14px 0 0;">Cuatro operaciones críticas, un mismo sistema</h2>
+        <p style="margin: 18px 0 0; font-size: 17px; line-height: 1.6; color: oklch(0.74 0.014 258); text-wrap: pretty;">Baja para recorrerlos. Cada módulo comparte usuarios, permisos y reportes — nada de exportar archivos entre herramientas.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: minmax(280px, 0.85fr) minmax(420px, 1.15fr); gap: 72px; margin-top: 84px; align-items: start;">
+        <div style="position: sticky; top: 128px; padding-bottom: 40px;">
+          <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 34px;">
+            <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="4">
+              <div style="{{ item.rowStyle }}">
+                <span style="{{ item.numStyle }}">{{ item.num }}</span>
+                <span style="{{ item.labelStyle }}">{{ item.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: oklch(0.24 0.03 258); border: 1px solid oklch(0.34 0.04 258); font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: oklch(0.82 0.06 258);">{{ activeTag }}</div>
+
+          <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: clamp(28px, 3.1vw, 40px); line-height: 1.06; font-weight: 700; letter-spacing: -0.028em; margin: 18px 0 0;">{{ activeTitle }}</h3>
+          <p style="margin: 16px 0 0; font-size: 16.5px; line-height: 1.62; color: oklch(0.75 0.014 258); text-wrap: pretty;">{{ activeDesc }}</p>
+
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 26px;">
+            <sc-for list="{{ activeBullets }}" as="b" hint-placeholder-count="3">
+              <div style="display: flex; align-items: flex-start; gap: 11px;">
+                <span style="flex: none; margin-top: 2px; width: 18px; height: 18px; border-radius: 6px; background: oklch(0.32 0.09 152); display: grid; place-items: center;">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="oklch(0.88 0.12 152)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 7" /></svg>
+                </span>
+                <span style="font-size: 14.5px; font-weight: 500; line-height: 1.45; color: oklch(0.85 0.012 258);">{{ b }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 96px;">
+          <sc-for list="{{ modules }}" as="m" hint-placeholder-count="4">
+            <div data-mod="{{ m.index }}" style="min-height: 74vh; display: flex; flex-direction: column; justify-content: center;">
+              <div style="border-radius: 18px; border: 1px solid oklch(0.31 0.018 258); background: linear-gradient(160deg, oklch(0.22 0.02 258), oklch(0.185 0.013 258)); padding: 9px; box-shadow: 0 40px 90px -32px oklch(0.1 0.02 258 / 0.9);">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px 11px;">
+                  <div style="display: flex; align-items: center; gap: 7px;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: oklch(0.42 0.03 258);"></span>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: oklch(0.42 0.03 258);"></span>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: oklch(0.42 0.03 258);"></span>
+                  </div>
+                  <span style="font-size: 10.5px; font-family: ui-monospace, monospace; color: oklch(0.6 0.015 258);">{{ m.route }}</span>
+                </div>
+                <img src="{{ m.img }}" alt="{{ m.title }}" style="display: block; width: 100%; border-radius: 11px; border: 1px solid oklch(0.3 0.015 258);" />
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
+                <sc-for list="{{ m.chips }}" as="c" hint-placeholder-count="3">
+                  <span style="padding: 6px 12px; border-radius: 999px; border: 1px solid oklch(0.3 0.018 258); background: oklch(0.2 0.014 258); font-size: 12px; font-weight: 600; color: oklch(0.76 0.015 258);">{{ c }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="campo" style="padding: 120px 32px;">
+    <div style="max-width: 1160px; margin: 0 auto;">
+      <div data-reveal style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 64px; align-items: center;">
+        <div>
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.7 0.11 152);">App móvil</span>
+          <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; margin: 14px 0 0;">Tu equipo legaliza desde la calle, no desde el escritorio</h2>
+          <p style="margin: 18px 0 0; font-size: 16.5px; line-height: 1.62; color: oklch(0.75 0.014 258); text-wrap: pretty;">Foto del recibo, OCR que extrae monto y fecha, validación contra la política de la categoría y envío del reporte. Si no hay señal, la app guarda y sincroniza sola.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin-top: 32px; background: oklch(0.28 0.015 258); border: 1px solid oklch(0.28 0.015 258); border-radius: 14px; overflow: hidden;">
+            <div style="background: oklch(0.185 0.013 258); padding: 18px 20px;">
+              <div style="font-size: 13.5px; font-weight: 700;">Check-in con GPS</div>
+              <div style="margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: oklch(0.68 0.015 258);">Visita verificada con hora y ubicación</div>
+            </div>
+            <div style="background: oklch(0.185 0.013 258); padding: 18px 20px;">
+              <div style="font-size: 13.5px; font-weight: 700;">Notificaciones push</div>
+              <div style="margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: oklch(0.68 0.015 258);">Aprobación o rechazo en tiempo real</div>
+            </div>
+          </div>
+        </div>
+        <div style="border-radius: 18px; border: 1px solid oklch(0.31 0.018 258); background: oklch(0.19 0.013 258); padding: 9px; box-shadow: 0 40px 90px -34px oklch(0.1 0.02 258 / 0.9);">
+          <img src="assets/field-tracking.png" alt="Seguimiento de campo" style="display: block; width: 100%; border-radius: 11px; border: 1px solid oklch(0.3 0.015 258);" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ia" style="padding: 40px 32px 130px;">
+    <div style="max-width: 1160px; margin: 0 auto;">
+      <div data-reveal style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 64px; align-items: center;">
+        <div style="order: 2; border-radius: 18px; border: 1px solid oklch(0.31 0.018 258); background: oklch(0.19 0.013 258); padding: 9px; box-shadow: 0 40px 90px -34px oklch(0.1 0.02 258 / 0.9);">
+          <img src="assets/insights.png" alt="Insights IA" style="display: block; width: 100%; border-radius: 11px; border: 1px solid oklch(0.3 0.015 258);" />
+        </div>
+        <div style="order: 1;">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: oklch(0.75 0.12 258);">Insights IA</span>
+          <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; margin: 14px 0 0;">El sistema te dice dónde mirar antes de que preguntes</h2>
+          <p style="margin: 18px 0 0; font-size: 16.5px; line-height: 1.62; color: oklch(0.75 0.014 258); text-wrap: pretty;">Detección de gastos anómalos por desviación estadística, clasificación de riesgo de cartera por cliente y rutas de visita sugeridas por prioridad.</p>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 28px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 12px; border: 1px solid oklch(0.3 0.018 258); background: oklch(0.195 0.014 258);">
+              <span style="font-size: 14px; font-weight: 600;">Anomalías de gasto</span>
+              <span style="padding: 4px 10px; border-radius: 999px; background: oklch(0.32 0.1 25); color: oklch(0.9 0.09 25); font-size: 11.5px; font-weight: 700;">Z-score 3.1</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 12px; border: 1px solid oklch(0.3 0.018 258); background: oklch(0.195 0.014 258);">
+              <span style="font-size: 14px; font-weight: 600;">Riesgo de cartera</span>
+              <span style="padding: 4px 10px; border-radius: 999px; background: oklch(0.34 0.1 70); color: oklch(0.92 0.09 85); font-size: 11.5px; font-weight: 700;">Alto</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 12px; border: 1px solid oklch(0.3 0.018 258); background: oklch(0.195 0.014 258);">
+              <span style="font-size: 14px; font-weight: 600;">Rutas sugeridas</span>
+              <span style="padding: 4px 10px; border-radius: 999px; background: oklch(0.33 0.1 152); color: oklch(0.9 0.1 152); font-size: 11.5px; font-weight: 700;">12 visitas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding: 0 32px 130px;">
+    <div style="max-width: 1160px; margin: 0 auto;">
+      <div data-reveal style="text-align: center; max-width: 640px; margin: 0 auto 52px;">
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.08; font-weight: 700; letter-spacing: -0.028em; margin: 0;">Y todo lo demás que la operación necesita</h2>
+      </div>
+      <div data-reveal style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+        <div style="border-radius: 16px; border: 1px solid oklch(0.29 0.016 258); background: oklch(0.185 0.013 258); padding: 26px 24px;">
+          <div style="width: 40px; height: 40px; border-radius: 11px; background: oklch(0.28 0.07 258); display: grid; place-items: center;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="oklch(0.85 0.1 258)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6" /><path d="M9 17h4" /></svg>
+          </div>
+          <div style="margin-top: 16px; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.015em;">Reportes en PDF y Excel</div>
+          <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: oklch(0.72 0.015 258);">Cierre mensual por empleado, categoría o centro de costo, listo para contabilidad.</p>
+        </div>
+        <div style="border-radius: 16px; border: 1px solid oklch(0.29 0.016 258); background: oklch(0.185 0.013 258); padding: 26px 24px;">
+          <div style="width: 40px; height: 40px; border-radius: 11px; background: oklch(0.28 0.07 152); display: grid; place-items: center;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="oklch(0.87 0.1 152)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" /></svg>
+          </div>
+          <div style="margin-top: 16px; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.015em;">Encuestas a tu equipo</div>
+          <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: oklch(0.72 0.015 258);">Constructor de preguntas, asignación por grupo y resultados agregados en vivo.</p>
+        </div>
+        <div style="border-radius: 16px; border: 1px solid oklch(0.29 0.016 258); background: oklch(0.185 0.013 258); padding: 26px 24px;">
+          <div style="width: 40px; height: 40px; border-radius: 11px; background: oklch(0.28 0.06 300); display: grid; place-items: center;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="oklch(0.85 0.09 300)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" /><circle cx="9.5" cy="7" r="4" /><path d="M22 21v-2a4 4 0 00-3-3.87" /></svg>
+          </div>
+          <div style="margin-top: 16px; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.015em;">Roles y permisos por módulo</div>
+          <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: oklch(0.72 0.015 258);">Usuarios, grupos y visibilidad granular sobre lo que cada perfil puede ver.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" style="padding: 0 32px 120px;">
+    <div data-reveal style="position: relative; max-width: 1160px; margin: 0 auto; border-radius: 24px; border: 1px solid oklch(0.34 0.03 258); background: linear-gradient(150deg, oklch(0.26 0.06 258), oklch(0.19 0.02 258) 58%, oklch(0.22 0.05 152)); padding: 76px 40px; text-align: center; overflow: hidden;">
+      <div style="position: absolute; top: -160px; left: 50%; transform: translateX(-50%); width: 700px; height: 400px; background: radial-gradient(ellipse at center, oklch(0.55 0.16 258 / 0.35), transparent 68%); pointer-events: none;"></div>
+      <div style="position: relative;">
+        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 4.4vw, 56px); line-height: 1.03; font-weight: 700; letter-spacing: -0.034em; margin: 0; text-wrap: balance;">Deja de perseguir recibos<br />y empieza a cerrar el mes</h2>
+        <p style="max-width: 520px; margin: 20px auto 0; font-size: 17px; line-height: 1.55; color: oklch(0.8 0.015 258); text-wrap: pretty;">{{ ctaBlurb }}</p>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px;">
+          <a href="#cta" style="display: inline-flex; align-items: center; gap: 9px; padding: 16px 30px; border-radius: 12px; background: white; color: oklch(0.22 0.03 258); font-size: 15.5px; font-weight: 700; box-shadow: 0 16px 44px oklch(0.1 0.02 258 / 0.55);" style-hover="background: oklch(0.94 0.01 258);">
+            {{ ctaMain }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13" /><path d="M12 5l7 7-7 7" /></svg>
+          </a>
+          <a href="#modulos" style="display: inline-flex; align-items: center; padding: 16px 26px; border-radius: 12px; border: 1px solid oklch(0.45 0.04 258); color: oklch(0.93 0.01 258); font-size: 15.5px; font-weight: 600;" style-hover="background: oklch(0.26 0.03 258);">Hablar con ventas</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="border-top: 1px solid oklch(0.26 0.015 258); padding: 40px 32px;">
+    <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, oklch(0.52 0.16 258), oklch(0.58 0.15 152));"></div>
+        <span style="font-size: 13px; font-weight: 600; color: oklch(0.74 0.015 258);">Business Operations Manager</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 12.5px; font-weight: 500; color: oklch(0.62 0.015 258);">
+        <a href="#modulos" style="color: oklch(0.62 0.015 258);">Módulos</a>
+        <a href="#campo" style="color: oklch(0.62 0.015 258);">App móvil</a>
+        <a href="#ia" style="color: oklch(0.62 0.015 258);">Insights IA</a>
+        <span>© 2026</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;ctaVariant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;demo&quot;,&quot;trial&quot;,&quot;contact&quot;],&quot;default&quot;:&quot;demo&quot;,&quot;tsType&quot;:&quot;'demo' | 'trial' | 'contact'&quot;,&quot;section&quot;:&quot;Conversión&quot;}}">
+const MODULES = [
+  {
+    tag: "Legalización de gastos",
+    label: "Legalización de gastos",
+    title: "Del recibo al reporte aprobado en minutos",
+    desc: "El empleado fotografía el recibo, el OCR extrae monto y fecha, y la política de la categoría valida el gasto antes de que llegue a un aprobador.",
+    bullets: ["OCR de recibos con Google Cloud Vision", "Políticas por categoría: límite diario, máximo por gasto y recibo obligatorio", "Flujo de aprobación con comentarios y notificación push"],
+    img: "assets/approvals.png",
+    route: "/dashboard/approvals",
+    chips: ["Aprobaciones", "Gastos", "Categorías", "Políticas"]
+  },
+  {
+    tag: "Fuerza de ventas",
+    label: "Fuerza de ventas",
+    title: "Catálogo, pedidos y stock en manos del vendedor",
+    desc: "Los agentes toman pedidos con precios y disponibilidad reales. Cada pedido queda asociado al cliente, al agente y a su zona.",
+    bullets: ["Catálogo con SKU, precio y stock en tiempo real", "Pedidos maestro-detalle con líneas de producto", "Clientes por zona y agente asignado"],
+    img: "assets/orders.png",
+    route: "/dashboard/orders",
+    chips: ["Pedidos", "Productos", "Clientes"]
+  },
+  {
+    tag: "Cartera",
+    label: "Cartera y recaudo",
+    title: "Sabes exactamente quién debe y desde cuándo",
+    desc: "Saldo pendiente, facturas vencidas y abonos registrados en campo, consolidados por cliente y por agente responsable del recaudo.",
+    bullets: ["Facturas con saldo, vencimiento y estado", "Abonos con método de pago y agente", "Alertas de vencido antes de que escale"],
+    img: "assets/portfolio.png",
+    route: "/dashboard/portfolio",
+    chips: ["Facturas", "Abonos", "KPIs de saldo"]
+  },
+  {
+    tag: "Seguimiento de campo",
+    label: "Seguimiento de campo",
+    title: "Visitas verificadas, no visitas reportadas",
+    desc: "Check-in y check-out con ubicación por cada visita, agrupados en proyectos con vigencia y medidos por cumplimiento real.",
+    bullets: ["Check-in / check-out con GPS y hora", "Cumplimiento: a tiempo, tarde o no cumplida", "Proyectos de visita con vigencia y responsable"],
+    img: "assets/field-tracking.png",
+    route: "/dashboard/field-tracking",
+    chips: ["Agentes en campo", "Proyectos", "Cumplimiento"]
+  }
+];
+
+const CTA = {
+  demo: { short: "Ver demo", main: "Solicitar una demo", blurb: "Agenda 30 minutos con nuestro equipo y te mostramos el panel con datos parecidos a los de tu operación." },
+  trial: { short: "Empezar gratis", main: "Empezar gratis 14 días", blurb: "Crea tu cuenta, invita a tu equipo y legaliza tus primeros gastos hoy mismo. Sin tarjeta de crédito." },
+  contact: { short: "Contacto", main: "Hablar con un asesor", blurb: "Cuéntanos cómo opera tu equipo y te proponemos la configuración de módulos que mejor encaja." }
+};
+
+class Component extends DCLogic {
+  state = { active: 0 };
+
+  componentDidMount() {
+    const cards = Array.from(document.querySelectorAll("[data-mod]"));
+    if (cards.length) {
+      this._modObs = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const i = Number(e.target.getAttribute("data-mod"));
+            if (!Number.isNaN(i) && i !== this.state.active) this.setState({ active: i });
+          }
+        });
+      }, { rootMargin: "-48% 0px -48% 0px", threshold: 0 });
+      cards.forEach((c) => this._modObs.observe(c));
+    }
+
+    const reveals = Array.from(document.querySelectorAll("[data-reveal]"));
+    this._revObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("om-in");
+          this._revObs.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    reveals.forEach((el) => this._revObs.observe(el));
+  }
+
+  componentWillUnmount() {
+    if (this._modObs) this._modObs.disconnect();
+    if (this._revObs) this._revObs.disconnect();
+  }
+
+  renderVals() {
+    const active = Math.min(this.state.active, MODULES.length - 1);
+    const m = MODULES[active];
+    const cta = CTA[this.props.ctaVariant] || CTA.demo;
+
+    return {
+      modules: MODULES.map((mod, i) => ({ ...mod, index: i })),
+      navItems: MODULES.map((mod, i) => {
+        const on = i === active;
+        return {
+          num: "0" + (i + 1),
+          label: mod.label,
+          rowStyle: {
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            padding: "9px 12px",
+            borderRadius: "10px",
+            background: on ? "oklch(0.24 0.035 258)" : "transparent",
+            transition: "background .3s ease"
+          },
+          numStyle: {
+            fontFamily: "ui-monospace, monospace",
+            fontSize: "11px",
+            fontWeight: 600,
+            color: on ? "oklch(0.82 0.11 258)" : "oklch(0.5 0.015 258)",
+            transition: "color .3s ease"
+          },
+          labelStyle: {
+            fontSize: "14px",
+            fontWeight: on ? 700 : 500,
+            color: on ? "oklch(0.97 0.005 258)" : "oklch(0.62 0.015 258)",
+            transition: "color .3s ease"
+          }
+        };
+      }),
+      activeTag: m.tag,
+      activeTitle: m.title,
+      activeDesc: m.desc,
+      activeBullets: m.bullets,
+      ctaShort: cta.short,
+      ctaMain: cta.main,
+      ctaBlurb: cta.blurb
+    };
+  }
+}
+</script>
+</body>
+</html>

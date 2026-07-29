@@ -9,10 +9,12 @@ namespace ExpenseManager.Application.Features.Admin.Handlers;
 public class CreatePolicyCommandHandler : IRequestHandler<CreatePolicyCommand, PolicyResponse>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
-    public CreatePolicyCommandHandler(IUnitOfWork unitOfWork)
+    public CreatePolicyCommandHandler(IUnitOfWork unitOfWork, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     public async Task<PolicyResponse> Handle(CreatePolicyCommand request, CancellationToken cancellationToken)
@@ -34,6 +36,12 @@ public class CreatePolicyCommandHandler : IRequestHandler<CreatePolicyCommand, P
 
         _unitOfWork.ExpensePolicies.Add(policy);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Expense-policy CRUD used to be entirely unaudited — only the security policy was.
+        await _auditService.LogAsync(request.CompanyId, request.AdminUserId, request.AdminEmail, "ExpensePolicyCreated",
+            entityType: "ExpensePolicy", entityId: policy.Id,
+            details: $"category={policy.Category}; maxPerExpense={policy.MaxPerExpense}; maxDaily={policy.MaxDailyAmount}",
+            cancellationToken: cancellationToken);
 
         return new PolicyResponse
         {

@@ -200,10 +200,17 @@ public class ApprovalsController : ControllerBase
 
     [HttpGet("pending")]
     [Authorize(Roles = "Approver,Admin")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<PendingApprovalResponse>))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PendingApprovalListResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> GetPendingApprovals([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    public async Task<IActionResult> GetPendingApprovals(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? search = null,
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] DateTime? endDate = null,
+        [FromQuery] string? sortBy = null,
+        [FromQuery] string? sortOrder = null)
     {
         try
         {
@@ -218,7 +225,12 @@ public class ApprovalsController : ControllerBase
             {
                 CompanyId = user.CompanyId,
                 PageNumber = pageNumber,
-                PageSize = pageSize
+                PageSize = pageSize,
+                Search = search,
+                StartDate = startDate,
+                EndDate = endDate,
+                SortBy = sortBy,
+                SortOrder = sortOrder
             };
 
             var result = await _mediator.Send(query);
@@ -227,6 +239,84 @@ public class ApprovalsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting pending approvals");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    // The web-admin panel called this route to open the report detail slide-out,
+    // but it never existed here — every click 404'd and the panel silently stayed shut.
+    [HttpGet("reports/{reportId}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ReportDetailResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetReportDetail(Guid reportId)
+    {
+        try
+        {
+            var userId = GetUserId();
+            var user = await _unitOfWork.Users.GetByIdAsync(userId, CancellationToken.None);
+            if (user == null) return Unauthorized();
+
+            var report = await _unitOfWork.ExpenseReports.GetByIdAsync(reportId, CancellationToken.None);
+            if (report == null) return NotFound();
+
+            var isPrivileged = User.IsInRole("Admin") || User.IsInRole("Approver");
+            if (!isPrivileged && report.UserId != userId)
+            {
+                return Forbid();
+            }
+
+            if (report.User != null && report.User.CompanyId != user.CompanyId)
+            {
+                return Forbid();
+            }
+
+            var result = await _mediator.Send(new GetApprovalReportDetailQuery { ReportId = reportId });
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting report detail");
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
+        }
+    }
+
+    // The Approval rows have always been written on approve/reject — there was just
+    // no repository method or endpoint to read them back (data written, unreachable).
+    [HttpGet("reports/{reportId}/history")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<ApprovalResponse>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetApprovalHistory(Guid reportId)
+    {
+        try
+        {
+            var userId = GetUserId();
+            var user = await _unitOfWork.Users.GetByIdAsync(userId, CancellationToken.None);
+            if (user == null) return Unauthorized();
+
+            var report = await _unitOfWork.ExpenseReports.GetByIdAsync(reportId, CancellationToken.None);
+            if (report == null) return NotFound();
+
+            var isPrivileged = User.IsInRole("Admin") || User.IsInRole("Approver");
+            if (!isPrivileged && report.UserId != userId)
+            {
+                return Forbid();
+            }
+
+            if (report.User != null && report.User.CompanyId != user.CompanyId)
+            {
+                return Forbid();
+            }
+
+            var result = await _mediator.Send(new GetApprovalHistoryQuery { ReportId = reportId });
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting approval history");
             return StatusCode(StatusCodes.Status500InternalServerError, new { error = "An error occurred" });
         }
     }

@@ -20,9 +20,11 @@ public class GetSummaryStatsQueryHandler : IRequestHandler<GetSummaryStatsQuery,
         var startOfMonth = new DateTime(request.Month.Year, request.Month.Month, 1);
         var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1);
 
+        // GetPendingByCompanyIdAsync only returns Status == Submitted reports, which made
+        // ApprovedReports/RejectedReports always read 0 on the company-wide path.
         var reports = request.UserId.HasValue
             ? await _unitOfWork.ExpenseReports.GetByUserIdAsync(request.UserId.Value, 1, int.MaxValue, cancellationToken)
-            : await _unitOfWork.ExpenseReports.GetPendingByCompanyIdAsync(request.CompanyId, 1, int.MaxValue, cancellationToken);
+            : await _unitOfWork.ExpenseReports.GetAllByCompanyIdAsync(request.CompanyId, 1, int.MaxValue, cancellationToken);
 
         var reportsInMonth = reports
             .Where(r => r.PeriodMonth >= startOfMonth && r.PeriodMonth <= endOfMonth)

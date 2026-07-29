@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../storage/secure_storage_service.dart';
 
 class DioClient {
@@ -204,10 +205,12 @@ class LoggingInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    print('🔵 [REQUEST] ${options.method} ${options.path}');
-    print('Headers: ${options.headers}');
-    if (options.data != null) {
-      print('Body: ${options.data}');
+    if (kDebugMode) {
+      debugPrint('🔵 [REQUEST] ${options.method} ${options.path}');
+      debugPrint('Headers: ${_redactedHeaders(options.headers)}');
+      if (options.data != null) {
+        debugPrint('Body: ${_describeBody(options.data)}');
+      }
     }
     return handler.next(options);
   }
@@ -217,8 +220,10 @@ class LoggingInterceptor extends Interceptor {
     Response response,
     ResponseInterceptorHandler handler,
   ) async {
-    print('🟢 [RESPONSE] ${response.statusCode} ${response.requestOptions.path}');
-    print('Response Body: ${response.data}');
+    if (kDebugMode) {
+      debugPrint('🟢 [RESPONSE] ${response.statusCode} ${response.requestOptions.path}');
+      debugPrint('Response Body: ${_describeBody(response.data)}');
+    }
     return handler.next(response);
   }
 
@@ -227,10 +232,30 @@ class LoggingInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    print('🔴 [ERROR] ${err.message}');
-    print('Error Status: ${err.response?.statusCode}');
-    print('Error Body: ${err.response?.data}');
-    print('Error Details: ${err.toString()}');
+    if (kDebugMode) {
+      debugPrint('🔴 [ERROR] ${err.message}');
+      debugPrint('Error Status: ${err.response?.statusCode}');
+      debugPrint('Error Body: ${_describeBody(err.response?.data)}');
+    }
     return handler.next(err);
+  }
+
+  // Never print the Authorization header — it's a live Bearer JWT.
+  Map<String, dynamic> _redactedHeaders(Map<String, dynamic> headers) {
+    return {
+      for (final entry in headers.entries)
+        entry.key: entry.key.toLowerCase() == 'authorization' ? '<redacted>' : entry.value,
+    };
+  }
+
+  // Multipart bodies (receipt photos, OCR uploads) can be hundreds of KB of
+  // base64-ish bytes and full receipt text — never dump those to the console.
+  String _describeBody(dynamic data) {
+    if (data == null) return 'null';
+    if (data is FormData) {
+      final fileNames = data.files.map((f) => f.value.filename ?? 'file').join(', ');
+      return 'FormData(fields: ${data.fields.length}, files: [$fileNames])';
+    }
+    return data.toString();
   }
 }

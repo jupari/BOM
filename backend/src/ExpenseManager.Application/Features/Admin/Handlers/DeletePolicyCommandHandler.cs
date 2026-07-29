@@ -7,10 +7,12 @@ namespace ExpenseManager.Application.Features.Admin.Handlers;
 public class DeletePolicyCommandHandler : IRequestHandler<DeletePolicyCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
-    public DeletePolicyCommandHandler(IUnitOfWork unitOfWork)
+    public DeletePolicyCommandHandler(IUnitOfWork unitOfWork, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     public async Task<bool> Handle(DeletePolicyCommand request, CancellationToken cancellationToken)
@@ -28,6 +30,10 @@ public class DeletePolicyCommandHandler : IRequestHandler<DeletePolicyCommand, b
 
         _unitOfWork.ExpensePolicies.Delete(policy);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await _auditService.LogAsync(request.CompanyId, request.AdminUserId, request.AdminEmail, "ExpensePolicyDeleted",
+            entityType: "ExpensePolicy", entityId: policy.Id,
+            details: $"category={policy.Category}", cancellationToken: cancellationToken);
 
         return true;
     }

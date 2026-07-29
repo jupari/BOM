@@ -21,6 +21,15 @@ public class ApprovalsRepository : IApprovalsRepository
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
     }
 
+    public async Task<List<Approval>> GetByReportIdAsync(Guid reportId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Approvals
+            .Include(a => a.Approver)
+            .Where(a => a.ReportId == reportId)
+            .OrderBy(a => a.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
     public void Add(Approval approval)
     {
         _context.Approvals.Add(approval);

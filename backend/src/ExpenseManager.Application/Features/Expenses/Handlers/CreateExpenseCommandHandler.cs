@@ -1,4 +1,5 @@
 using MediatR;
+using ExpenseManager.Application.Common;
 using ExpenseManager.Application.Features.Expenses.Commands;
 using ExpenseManager.Application.DTOs.Expenses;
 using ExpenseManager.Application.Interfaces;
@@ -11,12 +12,14 @@ public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand,
     private readonly IUnitOfWork _unitOfWork;
     private readonly IReceiptUrlResolver _urlResolver;
     private readonly IPolicyService _policyService;
+    private readonly IAuditService _auditService;
 
-    public CreateExpenseCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver, IPolicyService policyService)
+    public CreateExpenseCommandHandler(IUnitOfWork unitOfWork, IReceiptUrlResolver urlResolver, IPolicyService policyService, IAuditService auditService)
     {
         _unitOfWork = unitOfWork;
         _urlResolver = urlResolver;
         _policyService = policyService;
+        _auditService = auditService;
     }
 
     public async Task<ExpenseResponse> Handle(CreateExpenseCommand request, CancellationToken cancellationToken)
@@ -59,12 +62,23 @@ public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand,
             ExpenseDate = DateTime.SpecifyKind(request.ExpenseDate, DateTimeKind.Utc),
             Description = request.Description,
             KmTraveled = request.KmTraveled,
+            OcrDataJson = request.OcrDataJson,
             PolicyViolation = hasViolation,
             ViolationMessage = hasViolation ? string.Join("; ", allMessages) : null
         };
 
         _unitOfWork.Expenses.Add(expense);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        if (report.User != null)
+        {
+            await _auditService.LogAsync(request.CompanyId, request.UserId, report.User.Email, "ExpenseCreated",
+                entityType: "Expense", entityId: expense.Id,
+                details: $"amount={expense.Amount}; category={expense.Category}; reportId={report.Id}",
+                cancellationToken: cancellationToken);
+        }
+
+        var (merchant, taxAmount) = OcrDataJsonReader.ReadMerchantAndTax(expense.OcrDataJson);
 
         return new ExpenseResponse
         {
@@ -77,6 +91,8 @@ public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand,
             Description = expense.Description,
             ReceiptUrl = _urlResolver.Resolve(expense.ReceiptUrl),
             KmTraveled = expense.KmTraveled,
+            Merchant = merchant,
+            TaxAmount = taxAmount,
             PolicyViolation = expense.PolicyViolation,
             ViolationMessage = expense.ViolationMessage,
             CreatedAt = expense.CreatedAt,

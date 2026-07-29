@@ -37,5 +37,8 @@ public class CreateExpenseCommandValidator : AbstractValidator<CreateExpenseComm
             .WithMessage("KmTraveled must be greater than 0 if provided")
             .LessThanOrEqualTo(99999.99m).When(x => x.KmTraveled.HasValue)
             .WithMessage("KmTraveled cannot exceed 99,999.99");
+
+        RuleFor(x => x.OcrDataJson)
+            .MaximumLength(8000).WithMessage("OcrDataJson cannot exceed 8000 characters");
     }
 }
