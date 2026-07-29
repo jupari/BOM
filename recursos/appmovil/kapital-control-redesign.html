@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<![CDATA[
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #EAE3D2; }
+  ::-webkit-scrollbar { height: 10px; width: 10px; }
+</style>
+</helmet>
+
+<section style="display:flex; flex-direction:column; gap:28px; padding:56px; background:#EAE3D2; min-width:max-content; font-family:'Work Sans',sans-serif;">
+  <div>
+    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:22px; color:#24312B;">Kapital Control</div>
+    <div style="font-size:13px; color:#6B7660;">Ícono, Splash, Login, Menú principal e Inicio</div>
+  </div>
+
+  <div style="display:flex; gap:24px; align-items:flex-start;">
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:168px; height:168px; border-radius:38px; background:#1F4D3A; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; box-shadow:0 20px 40px rgba(31,77,58,0.35);">
+        <div style="width:52px; height:52px; border-radius:50%; border:3px solid #C99A3C; display:flex; align-items:center; justify-content:center;">
+          <div style="width:20px; height:10px; border-left:3px solid #C99A3C; border-bottom:3px solid #C99A3C; transform:rotate(-45deg) translate(1.5px,-2px);"></div>
+        </div>
+        <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; letter-spacing:3px; color:#FAF6EE;">KC</div>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Ícono de la app</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.25);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+          <div style="height:100%; background:#1F4D3A; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding-top:40px; box-sizing:border-box;">
+            <div style="width:64px; height:64px; border-radius:50%; border:2.5px solid #C99A3C; display:flex; align-items:center; justify-content:center;">
+              <div style="width:26px; height:13px; border-left:2.5px solid #C99A3C; border-bottom:2.5px solid #C99A3C; transform:rotate(-45deg) translate(1.5px,-2.5px);"></div>
+            </div>
+            <div style="font-family:'Poppins',sans-serif; font-weight:800; font-size:26px; letter-spacing:4px; color:#FAF6EE;">KAPITAL</div>
+            <div style="font-family:'Poppins',sans-serif; font-weight:600; font-size:14px; letter-spacing:6px; color:#C99A3C; margin-top:-14px;">CONTROL</div>
+            <div style="font-size:13px; color:rgba(250,246,238,0.75); letter-spacing:0.3px; margin-top:2px;">Control total, en el campo</div>
+            <div style="height:52px;"></div>
+            <div style="width:160px; height:3px; background:rgba(250,246,238,0.2); border-radius:10px; overflow:hidden;">
+              <div style="width:65%; height:100%; background:#C99A3C; border-radius:10px;"></div>
+            </div>
+            <div style="font-size:12px; color:rgba(250,246,238,0.6);">Verificando sesión…</div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Splash</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.25);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+          <div style="height:100%; background:#FAF6EE; display:flex; flex-direction:column; justify-content:center; box-sizing:border-box; padding:28px 26px;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+              <div style="width:64px; height:64px; border-radius:18px; background:#1F4D3A; display:flex; align-items:center; justify-content:center;">
+                <div style="width:26px; height:26px; border-radius:50%; border:2px solid #C99A3C; display:flex; align-items:center; justify-content:center;">
+                  <div style="width:11px; height:5.5px; border-left:2px solid #C99A3C; border-bottom:2px solid #C99A3C; transform:rotate(-45deg) translate(1px,-1.5px);"></div>
+                </div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:22px; color:#24312B;">Bienvenido de nuevo</div>
+              <div style="font-size:14px; color:#6B7660; text-align:center;">Ingresa a tu cuenta de Kapital Control</div>
+            </div>
+            <div style="height:30px;"></div>
+            <div style="font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#24312B; margin-bottom:8px;">Correo electrónico</div>
+            <div style="background:#FFFFFB; border:1.5px solid #EFE8D8; border-radius:14px; padding:14px 16px; font-size:14px; color:#8A9384; margin-bottom:20px;">tu@correo.com</div>
+            <div style="font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#24312B; margin-bottom:8px;">Contraseña</div>
+            <div style="background:#FFFFFB; border:1.5px solid #EFE8D8; border-radius:14px; padding:14px 16px; font-size:14px; color:#8A9384; display:flex; justify-content:space-between;">
+              <span>••••••••</span><span style="color:#6B7660;">👁</span>
+            </div>
+            <div style="height:26px;"></div>
+            <div style="background:#1F4D3A; border-radius:100px; padding:16px; text-align:center; font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#FAF6EE;">Iniciar sesión</div>
+            <div style="height:24px;"></div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="flex:1; height:1px; background:#E3DBC4;"></div>
+              <span style="font-size:11.5px; color:#8A9384; letter-spacing:0.3px;">O INGRESA CON</span>
+              <div style="flex:1; height:1px; background:#E3DBC4;"></div>
+            </div>
+            <div style="height:18px;"></div>
+            <div style="display:flex; justify-content:center;">
+              <div style="width:56px; height:56px; border-radius:50%; background:#FFFFFB; border:1.5px solid #EFE8D8; display:flex; align-items:center; justify-content:center; font-size:22px;">🆔</div>
+            </div>
+            <div style="text-align:center; font-size:12px; color:#6B7660; margin-top:8px;">Face ID / Huella</div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Login</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.25);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+          <div style="height:100%; background:#F3EEDF; box-sizing:border-box; overflow:auto;">
+            <div style="background:#1F4D3A; border-radius:0 0 32px 32px; padding:66px 24px 24px; display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-size:12px; color:#C99A3C; font-weight:600; letter-spacing:0.5px;">FUERZA DE CAMPO</div>
+                <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:22px; color:#FAF6EE; margin-top:2px;">Hola, Camila</div>
+                <div style="font-size:12px; color:rgba(250,246,238,0.7); margin-top:2px;">Agente de Campo</div>
+              </div>
+              <div style="width:36px; height:36px; border-radius:50%; background:rgba(250,246,238,0.15); display:flex; align-items:center; justify-content:center; color:#FAF6EE; font-size:15px;">⏻</div>
+            </div>
+            <div style="padding:18px 20px;">
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#1F4D3A; letter-spacing:0.5px; margin-bottom:10px;">GASTOS</div>
+              <div style="background:#FFFFFB; border-radius:16px; padding:16px; display:flex; align-items:center; gap:12px; margin-bottom:22px;">
+                <div style="width:38px; height:38px; border-radius:10px; background:rgba(31,77,58,0.12); display:flex; align-items:center; justify-content:center; color:#1F4D3A; font-size:17px;">🧾</div>
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#24312B;">Legalización de Gastos</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Registra y gestiona tus gastos</div>
+                </div>
+                <div style="color:#6B7660;">›</div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#1F4D3A; letter-spacing:0.5px; margin-bottom:10px;">GESTIÓN DE VISITAS</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px;">
+                <div style="background:#FFFFFB; border-radius:16px; padding:16px;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(74,122,140,0.14); display:flex; align-items:center; justify-content:center; color:#4A7A8C; font-size:17px;">📍</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#24312B; margin-top:10px;">Mis Visitas</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Check-in y seguimiento</div>
+                </div>
+                <div style="background:#FFFFFB; border-radius:16px; padding:16px;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(124,140,74,0.14); display:flex; align-items:center; justify-content:center; color:#7C8C4A; font-size:17px;">👥</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#24312B; margin-top:10px;">Clientes</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Tu cartera de clientes</div>
+                </div>
+                <div style="background:#FFFFFB; border-radius:16px; padding:16px; grid-column:span 2;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,154,60,0.16); display:flex; align-items:center; justify-content:center; color:#8A6A22; font-size:17px;">🧭</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#24312B; margin-top:10px;">Ruta del día</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Ruta optimizada de clientes</div>
+                </div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#1F4D3A; letter-spacing:0.5px; margin-bottom:10px;">OPERACIONES DE CAMPO</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px;">
+                <div style="background:#FFFFFB; border-radius:16px; padding:16px;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(61,122,92,0.16); display:flex; align-items:center; justify-content:center; color:#3D7A5C; font-size:17px;">🛒</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#24312B; margin-top:10px;">Toma de Pedidos</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Registra pedidos</div>
+                </div>
+                <div style="background:#FFFFFB; border-radius:16px; padding:16px;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(179,69,47,0.14); display:flex; align-items:center; justify-content:center; color:#B3452F; font-size:17px;">💳</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#24312B; margin-top:10px;">Pago de Cartera</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Abonos de clientes</div>
+                </div>
+                <div style="background:#FFFFFB; border-radius:16px; padding:16px; grid-column:span 2;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(138,106,34,0.16); display:flex; align-items:center; justify-content:center; color:#8A6A22; font-size:17px;">📋</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#24312B; margin-top:10px;">Encuestas</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Encuestas de visita</div>
+                </div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#1F4D3A; letter-spacing:0.5px; margin-bottom:10px;">GASTOS</div>
+              <div style="background:#FFFFFB; border-radius:16px; padding:16px; display:flex; align-items:center; gap:12px;">
+                <div style="width:38px; height:38px; border-radius:10px; background:rgba(31,77,58,0.12); display:flex; align-items:center; justify-content:center; color:#1F4D3A; font-size:17px;">🧾</div>
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#24312B;">Legalización de Gastos</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Registra y gestiona tus gastos</div>
+                </div>
+                <div style="color:#6B7660;">›</div>
+              </div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Menú principal</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.25);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+          <div style="height:100%; background:#F3EEDF; box-sizing:border-box; overflow:auto;">
+            <div style="background:#1F4D3A; border-radius:0 0 32px 32px; padding:66px 24px 20px; display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; color:#FAF6EE;">Inicio</div>
+                <div style="font-size:12px; color:rgba(250,246,238,0.7); margin-top:2px;">Camila Restrepo</div>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(250,246,238,0.15); display:flex; align-items:center; justify-content:center; color:#FAF6EE; font-size:14px;">⟳</div>
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(250,246,238,0.15); display:flex; align-items:center; justify-content:center; color:#FAF6EE; font-size:14px;">⏻</div>
+              </div>
+            </div>
+            <div style="padding:18px 20px 100px;">
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#1F4D3A; letter-spacing:0.5px; margin-bottom:10px;">REPORTES ACTIVOS</div>
+              <div style="background:#FFFFFB; border-radius:18px; padding:18px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#24312B;">Viáticos Bogotá</div>
+                    <div style="font-size:12px; color:#6B7660; margin-top:2px;">Julio 2026</div>
+                  </div>
+                  <div style="background:rgba(74,122,140,0.16); color:#4A7A8C; font-size:11px; font-weight:700; padding:5px 10px; border-radius:100px;">Enviado</div>
+                </div>
+                <div style="display:flex; gap:18px; margin-top:16px;">
+                  <div>
+                    <div style="font-size:11px; color:#6B7660;">Total</div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; color:#1F4D3A; margin-top:2px;">$1.240.000</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:#6B7660;">Gastos</div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; color:#24312B; margin-top:2px;">8</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:#6B7660;">Creado</div>
+                    <div style="font-size:12.5px; font-weight:600; color:#24312B; margin-top:2px;">24 jul 2026</div>
+                  </div>
+                </div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#1F4D3A; letter-spacing:0.5px; margin:20px 0 10px;">HISTÓRICO</div>
+              <div style="background:#FFFFFB; border-radius:18px; padding:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#24312B;">Viáticos Junio</div>
+                    <div style="font-size:12px; color:#6B7660; margin-top:2px;">Junio 2026</div>
+                  </div>
+                  <div style="background:rgba(61,122,92,0.16); color:#3D7A5C; font-size:11px; font-weight:700; padding:5px 10px; border-radius:100px;">Aprobado</div>
+                </div>
+                <div style="display:flex; gap:18px; margin-top:16px;">
+                  <div>
+                    <div style="font-size:11px; color:#6B7660;">Total</div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; color:#1F4D3A; margin-top:2px;">$980.500</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:#6B7660;">Gastos</div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; color:#24312B; margin-top:2px;">6</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:#6B7660;">Creado</div>
+                    <div style="font-size:12.5px; font-weight:600; color:#24312B; margin-top:2px;">02 jul 2026</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="position:absolute; bottom:28px; right:20px; background:#1F4D3A; border-radius:100px; padding:14px 22px; display:flex; align-items:center; gap:8px; box-shadow:0 10px 24px rgba(31,77,58,0.4);">
+              <span style="color:#FAF6EE; font-size:16px;">＋</span>
+              <span style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13px; color:#FAF6EE;">Nuevo Gasto</span>
+            </div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Inicio / Reportes</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.25);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402px,874px">
+          <div style="height:100%; background:#F3EEDF; box-sizing:border-box; display:flex; flex-direction:column;">
+            <div style="background:#1F4D3A; border-radius:0 0 24px 24px; padding:56px 20px 16px; display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(250,246,238,0.15); display:flex; align-items:center; justify-content:center; color:#FAF6EE; font-size:16px;">←</div>
+                <div style="text-align:center;">
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#FAF6EE;">Nuevo Gasto</div>
+                  <div style="font-size:11px; color:#C99A3C; margin-top:1px;">🍽 Alimentación</div>
+                </div>
+                <div style="background:rgba(250,246,238,0.15); border-radius:100px; padding:5px 11px; font-size:11px; font-weight:700; color:#FAF6EE;">Paso 3/4</div>
+              </div>
+              <div style="width:100%; height:4px; background:rgba(250,246,238,0.2); border-radius:10px; overflow:hidden;">
+                <div style="width:75%; height:100%; background:#C99A3C; border-radius:10px;"></div>
+              </div>
+            </div>
+
+            <div style="flex:1; overflow:auto; padding:20px 22px 100px;">
+              <div style="background:#FFFFFB; border-radius:16px; padding:14px; display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+                <div style="width:46px; height:58px; border-radius:8px; background:repeating-linear-gradient(135deg,#EFE8D8,#EFE8D8 6px,#E3DBC4 6px,#E3DBC4 12px); flex-shrink:0;"></div>
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-weight:600; font-size:13px; color:#24312B;">comprobante_012.jpg</div>
+                  <div style="font-size:11.5px; color:#6B7660; margin-top:2px;">Datos extraídos automáticamente</div>
+                </div>
+                <div style="color:#3D7A5C; font-size:16px;">✓</div>
+              </div>
+
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#24312B; margin-bottom:8px;">Monto</div>
+              <div style="background:#FFFFFB; border:1.5px solid #EFE8D8; border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                <span style="font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; color:#24312B;">45.000</span>
+                <span style="background:#F3EEDF; border-radius:100px; padding:5px 12px; font-size:12px; font-weight:700; color:#1F4D3A;">COP</span>
+              </div>
+
+              <div style="display:flex; gap:12px; margin-bottom:18px;">
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#24312B; margin-bottom:8px;">Fecha</div>
+                  <div style="background:#FFFFFB; border:1.5px solid #EFE8D8; border-radius:14px; padding:12px 14px; font-size:13.5px; color:#24312B;">24 jul 2026</div>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#24312B; margin-bottom:8px;">Comercio</div>
+                  <div style="background:#FFFFFB; border:1.5px solid #EFE8D8; border-radius:14px; padding:12px 14px; font-size:13.5px; color:#24312B;">Restaurante El Nogal</div>
+                </div>
+              </div>
+
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#24312B; margin-bottom:8px;">Descripción</div>
+              <div style="background:#FFFFFB; border:1.5px solid #EFE8D8; border-radius:14px; padding:14px 16px; font-size:13.5px; color:#6B7660; min-height:52px;">Almuerzo con cliente — visita comercial zona norte</div>
+
+              <div style="border:1.5px dashed #C99A3C; border-radius:14px; padding:12px 16px; background:#FBF3E1; margin-top:18px; display:flex; align-items:center; gap:10px;">
+                <span style="font-size:15px;">⚠</span>
+                <div style="font-size:11.5px; color:#6B5A2E; line-height:1.4;">Este monto está dentro de la política de gastos para esta categoría.</div>
+              </div>
+            </div>
+
+            <div style="padding:14px 22px 26px; background:#F3EEDF; border-top:1px solid #E3DBC4;">
+              <div style="background:#1F4D3A; border-radius:100px; padding:16px; text-align:center; font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#FAF6EE;">Continuar</div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Registro de gasto</div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;">
+    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:18px; color:#24312B;">Modo oscuro</div>
+    <div style="font-size:13px; color:#6B7660; margin-bottom:20px;">Mismos componentes, superficies oscuras</div>
+  </div>
+
+  <div style="display:flex; gap:24px; align-items:flex-start;">
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.4);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+          <div style="height:100%; background:#14201B; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding-top:40px; box-sizing:border-box;">
+            <div style="width:64px; height:64px; border-radius:50%; border:2.5px solid #C99A3C; display:flex; align-items:center; justify-content:center;">
+              <div style="width:26px; height:13px; border-left:2.5px solid #C99A3C; border-bottom:2.5px solid #C99A3C; transform:rotate(-45deg) translate(1.5px,-2.5px);"></div>
+            </div>
+            <div style="font-family:'Poppins',sans-serif; font-weight:800; font-size:26px; letter-spacing:4px; color:#F3EEDF;">KAPITAL</div>
+            <div style="font-family:'Poppins',sans-serif; font-weight:600; font-size:14px; letter-spacing:6px; color:#C99A3C; margin-top:-14px;">CONTROL</div>
+            <div style="font-size:13px; color:#8FA396; letter-spacing:0.3px; margin-top:2px;">Control total, en el campo</div>
+            <div style="height:52px;"></div>
+            <div style="width:160px; height:3px; background:#263A30; border-radius:10px; overflow:hidden;">
+              <div style="width:65%; height:100%; background:#C99A3C; border-radius:10px;"></div>
+            </div>
+            <div style="font-size:12px; color:#8FA396;">Verificando sesión…</div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Splash</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.4);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+          <div style="height:100%; background:#14201B; display:flex; flex-direction:column; justify-content:center; box-sizing:border-box; padding:28px 26px;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+              <div style="width:64px; height:64px; border-radius:18px; background:#1E2B24; display:flex; align-items:center; justify-content:center;">
+                <div style="width:26px; height:26px; border-radius:50%; border:2px solid #C99A3C; display:flex; align-items:center; justify-content:center;">
+                  <div style="width:11px; height:5.5px; border-left:2px solid #C99A3C; border-bottom:2px solid #C99A3C; transform:rotate(-45deg) translate(1px,-1.5px);"></div>
+                </div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:22px; color:#F3EEDF;">Bienvenido de nuevo</div>
+              <div style="font-size:14px; color:#8FA396; text-align:center;">Ingresa a tu cuenta de Kapital Control</div>
+            </div>
+            <div style="height:30px;"></div>
+            <div style="font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#F3EEDF; margin-bottom:8px;">Correo electrónico</div>
+            <div style="background:#1E2B24; border:1.5px solid #2C3D33; border-radius:14px; padding:14px 16px; font-size:14px; color:#8FA396; margin-bottom:20px;">tu@correo.com</div>
+            <div style="font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; color:#F3EEDF; margin-bottom:8px;">Contraseña</div>
+            <div style="background:#1E2B24; border:1.5px solid #2C3D33; border-radius:14px; padding:14px 16px; font-size:14px; color:#8FA396; display:flex; justify-content:space-between;">
+              <span>••••••••</span><span style="color:#8FA396;">👁</span>
+            </div>
+            <div style="height:26px;"></div>
+            <div style="background:#C99A3C; border-radius:100px; padding:16px; text-align:center; font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#14201B;">Iniciar sesión</div>
+            <div style="height:24px;"></div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="flex:1; height:1px; background:#2C3D33;"></div>
+              <span style="font-size:11.5px; color:#8FA396; letter-spacing:0.3px;">O INGRESA CON</span>
+              <div style="flex:1; height:1px; background:#2C3D33;"></div>
+            </div>
+            <div style="height:18px;"></div>
+            <div style="display:flex; justify-content:center;">
+              <div style="width:56px; height:56px; border-radius:50%; background:#1E2B24; border:1.5px solid #2C3D33; display:flex; align-items:center; justify-content:center; font-size:22px;">🆔</div>
+            </div>
+            <div style="text-align:center; font-size:12px; color:#8FA396; margin-top:8px;">Face ID / Huella</div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Login</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.4);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+          <div style="height:100%; background:#14201B; box-sizing:border-box; overflow:auto;">
+            <div style="background:#1B3327; border-radius:0 0 32px 32px; padding:66px 24px 24px; display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-size:12px; color:#C99A3C; font-weight:600; letter-spacing:0.5px;">FUERZA DE CAMPO</div>
+                <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:22px; color:#F3EEDF; margin-top:2px;">Hola, Camila</div>
+                <div style="font-size:12px; color:#8FA396; margin-top:2px;">Agente de Campo</div>
+              </div>
+              <div style="width:36px; height:36px; border-radius:50%; background:rgba(243,238,223,0.1); display:flex; align-items:center; justify-content:center; color:#F3EEDF; font-size:15px;">⏻</div>
+            </div>
+            <div style="padding:18px 20px;">
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#C99A3C; letter-spacing:0.5px; margin-bottom:10px;">GASTOS</div>
+              <div style="background:#1E2B24; border-radius:16px; padding:16px; display:flex; align-items:center; gap:12px; margin-bottom:22px;">
+                <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,154,60,0.18); display:flex; align-items:center; justify-content:center; color:#DBB65C; font-size:17px;">🧾</div>
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#F3EEDF;">Legalización de Gastos</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Registra y gestiona tus gastos</div>
+                </div>
+                <div style="color:#8FA396;">›</div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#C99A3C; letter-spacing:0.5px; margin-bottom:10px;">GESTIÓN DE VISITAS</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px;">
+                <div style="background:#1E2B24; border-radius:16px; padding:16px;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(74,122,140,0.22); display:flex; align-items:center; justify-content:center; color:#7BAFC2; font-size:17px;">📍</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#F3EEDF; margin-top:10px;">Mis Visitas</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Check-in y seguimiento</div>
+                </div>
+                <div style="background:#1E2B24; border-radius:16px; padding:16px;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(124,140,74,0.22); display:flex; align-items:center; justify-content:center; color:#A8BC7C; font-size:17px;">👥</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#F3EEDF; margin-top:10px;">Clientes</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Tu cartera de clientes</div>
+                </div>
+                <div style="background:#1E2B24; border-radius:16px; padding:16px; grid-column:span 2;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,154,60,0.22); display:flex; align-items:center; justify-content:center; color:#DBB65C; font-size:17px;">🧭</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#F3EEDF; margin-top:10px;">Ruta del día</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Ruta optimizada de clientes</div>
+                </div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#C99A3C; letter-spacing:0.5px; margin-bottom:10px;">OPERACIONES DE CAMPO</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px;">
+                <div style="background:#1E2B24; border-radius:16px; padding:16px;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(61,122,92,0.24); display:flex; align-items:center; justify-content:center; color:#7FBE9E; font-size:17px;">🛒</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#F3EEDF; margin-top:10px;">Toma de Pedidos</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Registra pedidos</div>
+                </div>
+                <div style="background:#1E2B24; border-radius:16px; padding:16px;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(179,69,47,0.22); display:flex; align-items:center; justify-content:center; color:#D98D74; font-size:17px;">💳</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#F3EEDF; margin-top:10px;">Pago de Cartera</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Abonos de clientes</div>
+                </div>
+                <div style="background:#1E2B24; border-radius:16px; padding:16px; grid-column:span 2;">
+                  <div style="width:38px; height:38px; border-radius:10px; background:rgba(138,106,34,0.24); display:flex; align-items:center; justify-content:center; color:#DBB65C; font-size:17px;">📋</div>
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#F3EEDF; margin-top:10px;">Encuestas</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Encuestas de visita</div>
+                </div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#C99A3C; letter-spacing:0.5px; margin-bottom:10px;">GASTOS</div>
+              <div style="background:#1E2B24; border-radius:16px; padding:16px; display:flex; align-items:center; gap:12px;">
+                <div style="width:38px; height:38px; border-radius:10px; background:rgba(201,154,60,0.18); display:flex; align-items:center; justify-content:center; color:#DBB65C; font-size:17px;">🧾</div>
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13.5px; color:#F3EEDF;">Legalización de Gastos</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Registra y gestiona tus gastos</div>
+                </div>
+                <div style="color:#8FA396;">›</div>
+              </div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Menú principal</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.4);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+          <div style="height:100%; background:#14201B; box-sizing:border-box; overflow:auto;">
+            <div style="background:#1B3327; border-radius:0 0 32px 32px; padding:66px 24px 20px; display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; color:#F3EEDF;">Inicio</div>
+                <div style="font-size:12px; color:#8FA396; margin-top:2px;">Camila Restrepo</div>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(243,238,223,0.1); display:flex; align-items:center; justify-content:center; color:#F3EEDF; font-size:14px;">⟳</div>
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(243,238,223,0.1); display:flex; align-items:center; justify-content:center; color:#F3EEDF; font-size:14px;">⏻</div>
+              </div>
+            </div>
+            <div style="padding:18px 20px 100px;">
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#C99A3C; letter-spacing:0.5px; margin-bottom:10px;">REPORTES ACTIVOS</div>
+              <div style="background:#1E2B24; border-radius:18px; padding:18px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#F3EEDF;">Viáticos Bogotá</div>
+                    <div style="font-size:12px; color:#8FA396; margin-top:2px;">Julio 2026</div>
+                  </div>
+                  <div style="background:rgba(74,122,140,0.22); color:#7BAFC2; font-size:11px; font-weight:700; padding:5px 10px; border-radius:100px;">Enviado</div>
+                </div>
+                <div style="display:flex; gap:18px; margin-top:16px;">
+                  <div>
+                    <div style="font-size:11px; color:#8FA396;">Total</div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; color:#DBB65C; margin-top:2px;">$1.240.000</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:#8FA396;">Gastos</div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; color:#F3EEDF; margin-top:2px;">8</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:#8FA396;">Creado</div>
+                    <div style="font-size:12.5px; font-weight:600; color:#F3EEDF; margin-top:2px;">24 jul 2026</div>
+                  </div>
+                </div>
+              </div>
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:700; color:#C99A3C; letter-spacing:0.5px; margin:20px 0 10px;">HISTÓRICO</div>
+              <div style="background:#1E2B24; border-radius:18px; padding:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#F3EEDF;">Viáticos Junio</div>
+                    <div style="font-size:12px; color:#8FA396; margin-top:2px;">Junio 2026</div>
+                  </div>
+                  <div style="background:rgba(61,122,92,0.24); color:#7FBE9E; font-size:11px; font-weight:700; padding:5px 10px; border-radius:100px;">Aprobado</div>
+                </div>
+                <div style="display:flex; gap:18px; margin-top:16px;">
+                  <div>
+                    <div style="font-size:11px; color:#8FA396;">Total</div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; color:#DBB65C; margin-top:2px;">$980.500</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:#8FA396;">Gastos</div>
+                    <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:14px; color:#F3EEDF; margin-top:2px;">6</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px; color:#8FA396;">Creado</div>
+                    <div style="font-size:12.5px; font-weight:600; color:#F3EEDF; margin-top:2px;">02 jul 2026</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="position:absolute; bottom:28px; right:20px; background:#C99A3C; border-radius:100px; padding:14px 22px; display:flex; align-items:center; gap:8px; box-shadow:0 10px 24px rgba(0,0,0,0.5);">
+              <span style="color:#14201B; font-size:16px;">＋</span>
+              <span style="font-family:'Poppins',sans-serif; font-weight:700; font-size:13px; color:#14201B;">Nuevo Gasto</span>
+            </div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Inicio / Reportes</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <div style="width:402px; height:874px; border-radius:48px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.4);">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+          <div style="height:100%; background:#14201B; box-sizing:border-box; display:flex; flex-direction:column;">
+            <div style="background:#1B3327; border-radius:0 0 24px 24px; padding:56px 20px 16px; display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="width:34px; height:34px; border-radius:50%; background:rgba(243,238,223,0.1); display:flex; align-items:center; justify-content:center; color:#F3EEDF; font-size:16px;">←</div>
+                <div style="text-align:center;">
+                  <div style="font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#F3EEDF;">Nuevo Gasto</div>
+                  <div style="font-size:11px; color:#C99A3C; margin-top:1px;">🍽 Alimentación</div>
+                </div>
+                <div style="background:rgba(243,238,223,0.1); border-radius:100px; padding:5px 11px; font-size:11px; font-weight:700; color:#F3EEDF;">Paso 3/4</div>
+              </div>
+              <div style="width:100%; height:4px; background:rgba(243,238,223,0.12); border-radius:10px; overflow:hidden;">
+                <div style="width:75%; height:100%; background:#C99A3C; border-radius:10px;"></div>
+              </div>
+            </div>
+
+            <div style="flex:1; overflow:auto; padding:20px 22px 100px;">
+              <div style="background:#1E2B24; border-radius:16px; padding:14px; display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+                <div style="width:46px; height:58px; border-radius:8px; background:repeating-linear-gradient(135deg,#263A30,#263A30 6px,#2C3D33 6px,#2C3D33 12px); flex-shrink:0;"></div>
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-weight:600; font-size:13px; color:#F3EEDF;">comprobante_012.jpg</div>
+                  <div style="font-size:11.5px; color:#8FA396; margin-top:2px;">Datos extraídos automáticamente</div>
+                </div>
+                <div style="color:#7FBE9E; font-size:16px;">✓</div>
+              </div>
+
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#F3EEDF; margin-bottom:8px;">Monto</div>
+              <div style="background:#1E2B24; border:1.5px solid #2C3D33; border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                <span style="font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; color:#F3EEDF;">45.000</span>
+                <span style="background:#263A30; border-radius:100px; padding:5px 12px; font-size:12px; font-weight:700; color:#DBB65C;">COP</span>
+              </div>
+
+              <div style="display:flex; gap:12px; margin-bottom:18px;">
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#F3EEDF; margin-bottom:8px;">Fecha</div>
+                  <div style="background:#1E2B24; border:1.5px solid #2C3D33; border-radius:14px; padding:12px 14px; font-size:13.5px; color:#F3EEDF;">24 jul 2026</div>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#F3EEDF; margin-bottom:8px;">Comercio</div>
+                  <div style="background:#1E2B24; border:1.5px solid #2C3D33; border-radius:14px; padding:12px 14px; font-size:13.5px; color:#F3EEDF;">Restaurante El Nogal</div>
+                </div>
+              </div>
+
+              <div style="font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:#F3EEDF; margin-bottom:8px;">Descripción</div>
+              <div style="background:#1E2B24; border:1.5px solid #2C3D33; border-radius:14px; padding:14px 16px; font-size:13.5px; color:#8FA396; min-height:52px;">Almuerzo con cliente — visita comercial zona norte</div>
+
+              <div style="border:1.5px dashed #C99A3C; border-radius:14px; padding:12px 16px; background:rgba(201,154,60,0.08); margin-top:18px; display:flex; align-items:center; gap:10px;">
+                <span style="font-size:15px;">⚠</span>
+                <div style="font-size:11.5px; color:#DBB65C; line-height:1.4;">Este monto está dentro de la política de gastos para esta categoría.</div>
+              </div>
+            </div>
+
+            <div style="padding:14px 22px 26px; background:#14201B; border-top:1px solid #263A30;">
+              <div style="background:#C99A3C; border-radius:100px; padding:16px; text-align:center; font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; color:#14201B;">Continuar</div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+      <div style="font-size:12px; color:#6B7660;">Registro de gasto</div>
+    </div>
+  </div>
+</section>
+]]>
+</x-dc>
+</body>
+</html>
