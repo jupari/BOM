@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:local_auth/local_auth.dart';
 import '../auth_cubit.dart';
 import '../../../../core/router/module_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/kc_icon_mark.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -14,13 +18,16 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
+  final LocalAuthentication _localAuth = LocalAuthentication();
   bool _passwordVisible = false;
+  bool _hasBiometrics = false;
 
   @override
   void initState() {
     super.initState();
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
+    _checkBiometrics();
   }
 
   @override
@@ -30,27 +37,51 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  bool _isValidEmail(String email) {
-    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-    return emailRegex.hasMatch(email);
+  Future<void> _checkBiometrics() async {
+    try {
+      final canCheck = await _localAuth.canCheckBiometrics;
+      final isSupported = await _localAuth.isDeviceSupported();
+      if (mounted) setState(() => _hasBiometrics = canCheck && isSupported);
+    } catch (_) {
+      // Device does not support biometrics — hide button silently
+    }
   }
 
-  bool _isFormValid() {
-    return _isValidEmail(_emailController.text) &&
-        _passwordController.text.length >= 6;
+  Future<void> _authenticateWithBiometrics() async {
+    try {
+      final authenticated = await _localAuth.authenticate(
+        localizedReason: 'Verifica tu identidad para ingresar a Kapital Control',
+        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
+      );
+      if (authenticated && mounted) {
+        context.read<AuthCubit>().checkAuthStatus();
+      }
+    } catch (_) {
+      // Auth failed or cancelled — stay on login page
+    }
   }
+
+  bool _isValidEmail(String email) =>
+      RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
+
+  bool _isFormValid() =>
+      _isValidEmail(_emailController.text) && _passwordController.text.length >= 6;
 
   void _handleLogin() {
     if (!_isFormValid()) return;
-
     context.read<AuthCubit>().login(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-        );
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? AppColors.darkBackground : AppColors.backgroundAlt;
+    final textColor = isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final mutedColor = isDark ? AppColors.darkTextMuted : AppColors.textMuted;
+
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthSuccess) {
@@ -66,183 +97,193 @@ class _LoginPageState extends State<LoginPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.message),
-              backgroundColor: Theme.of(context).colorScheme.error,
+              backgroundColor: AppColors.error,
               duration: const Duration(seconds: 3),
             ),
           );
         }
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        backgroundColor: bgColor,
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                Center(
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(16),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // ── Icon badge ──────────────────────────────────────────────
+                  const Center(child: KcIconMark(size: 64)),
+                  const SizedBox(height: 24),
+
+                  // ── Heading ─────────────────────────────────────────────────
+                  Center(
+                    child: Text(
+                      'Bienvenido de nuevo',
+                      style: GoogleFonts.poppins(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: Text(
+                      'Ingresa a tu cuenta de Kapital Control',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.workSans(
+                        fontSize: 14,
+                        color: mutedColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 36),
+
+                  // ── Email field ─────────────────────────────────────────────
+                  Text(
+                    'Correo electrónico',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    style: GoogleFonts.workSans(color: textColor, fontSize: 14),
+                    decoration: const InputDecoration(
+                      hintText: 'tu@email.com',
+                      prefixIcon: Icon(Icons.email_outlined, size: 20),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // ── Password field ──────────────────────────────────────────
+                  Text(
+                    'Contraseña',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _passwordController,
+                    obscureText: !_passwordVisible,
+                    style: GoogleFonts.workSans(color: textColor, fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: 'Mínimo 6 caracteres',
+                      prefixIcon: const Icon(Icons.lock_outlined, size: 20),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _passwordVisible
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          size: 20,
                         ),
-                        child: Icon(
-                          Icons.business_center,
-                          size: 32,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                        onPressed: () => setState(() => _passwordVisible = !_passwordVisible),
                       ),
-                      const SizedBox(height: 24),
-                      Text(
-                        'Bienvenido',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Inicia sesión en tu cuenta',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
-                            ),
-                      ),
-                    ],
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _handleLogin(),
                   ),
-                ),
-                const SizedBox(height: 48),
+                  const SizedBox(height: 28),
 
-                // Email Field
-                Text(
-                  'Email',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    hintText: 'tu@email.com',
-                    prefixIcon: const Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 24),
-
-                // Password Field
-                Text(
-                  'Contraseña',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _passwordController,
-                  obscureText: !_passwordVisible,
-                  decoration: InputDecoration(
-                    hintText: 'Mínimo 6 caracteres',
-                    prefixIcon: const Icon(Icons.lock_outlined),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _passwordVisible
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _passwordVisible = !_passwordVisible;
-                        });
-                      },
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 32),
-
-                // Login Button
-                BlocBuilder<AuthCubit, AuthState>(
-                  builder: (context, state) {
-                    final isLoading = state is AuthLoading;
-
-                    return SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed:
-                            (isLoading || !_isFormValid()) ? null : _handleLogin,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                  // ── CTA button ──────────────────────────────────────────────
+                  BlocBuilder<AuthCubit, AuthState>(
+                    builder: (context, state) {
+                      final isLoading = state is AuthLoading;
+                      return SizedBox(
+                        height: 52,
+                        child: ElevatedButton(
+                          onPressed: (isLoading || !_isFormValid()) ? null : _handleLogin,
                           child: isLoading
                               ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
+                                  width: 22,
+                                  height: 22,
                                   child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor:
-                                        AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
+                                    strokeWidth: 2.5,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                                   ),
                                 )
-                              : const Text(
-                                  'Iniciar Sesión',
-                                  style: TextStyle(
-                                    fontSize: 16,
+                              : Text(
+                                  'Iniciar sesión',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
+                      );
+                    },
+                  ),
 
-                // Demo Credentials
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Colors.blue.withValues(alpha: 0.3),
+                  // ── Biometric divider + button ──────────────────────────────
+                  if (_hasBiometrics) ...[
+                    const SizedBox(height: 28),
+                    Row(
+                      children: [
+                        Expanded(child: Divider(color: mutedColor.withValues(alpha: 0.35))),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Text(
+                            'O INGRESA CON',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: mutedColor,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: mutedColor.withValues(alpha: 0.35))),
+                      ],
                     ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Credenciales de Prueba',
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Email: user@example.com\nPassword: password123',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                    const SizedBox(height: 20),
+                    Center(
+                      child: _BiometricButton(onTap: _authenticateWithBiometrics),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BiometricButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _BiometricButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isDark ? AppColors.darkCardBorder : AppColors.cardBorder,
+            width: 1.5,
+          ),
+          color: isDark ? AppColors.darkSurface : AppColors.surface,
+        ),
+        child: Icon(
+          Icons.fingerprint_rounded,
+          size: 30,
+          color: isDark ? AppColors.goldLight : AppColors.primary,
         ),
       ),
     );

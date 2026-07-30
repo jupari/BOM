@@ -7,9 +7,8 @@ class DioClient {
   late final Dio _dio;
   final SecureStorageService _secureStorage;
 
-  // Emulador Android: 10.0.2.2 | Dispositivo físico: IP local de tu PC (ipconfig)
-  static const String _baseUrl = 'http://192.168.1.6:5216/api';
-  // static const String _baseUrl = 'http://192.168.1.37:5216/api';
+  static const String _baseUrl = 'https://kontrolcapital-api-649417167549.us-central1.run.app/api';
+  // static const String _baseUrl = 'http://192.168.1.6:5216/api'; // local dev
   static const int _timeout = 30000;
 
   DioClient({required SecureStorageService secureStorage})

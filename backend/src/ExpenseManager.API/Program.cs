@@ -64,7 +64,7 @@ builder.Services.AddCors(options =>
             .SetIsOriginAllowed(origin =>
             {
                 var host = new Uri(origin).Host;
-                return host == "localhost" || host == "127.0.0.1" || host == "kontrolcapital-fb0d9.web.app";
+                return host == "localhost" || host == "127.0.0.1" || host == "kontrolcapital-fb0d9.web.app" || host == "app.kontrolcapital.com.co";
             })
             .AllowAnyMethod()
             .AllowAnyHeader()

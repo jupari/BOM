@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'amount_pad_sheet.dart';
 
 class AmountInput extends StatefulWidget {
@@ -25,12 +27,10 @@ class _AmountInputState extends State<AmountInput> {
   late TextEditingController _descriptionController;
   late String _selectedCurrency;
 
-  /// Amount as integer cents, not a free-text string — the old pad let the
-  /// user type several '.' characters, which made double.tryParse return
-  /// null and silently zeroed out the amount on submit.
+  /// Amount as integer cents — avoids floating-point parse issues from free-text.
   late int _cents;
 
-  final currencies = ['COP', 'USD', 'EUR'];
+  final _currencies = ['COP', 'USD', 'EUR'];
 
   @override
   void initState() {
@@ -62,108 +62,153 @@ class _AmountInputState extends State<AmountInput> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Monto del gasto',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: 32),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final mutedColor = isDark ? AppColors.darkTextMuted : AppColors.textMuted;
+    final cardColor = isDark ? AppColors.darkSurface : AppColors.surface;
+    final borderColor = isDark ? AppColors.darkCardBorder : AppColors.cardBorder;
 
-            // Amount Display
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    formatCents(_cents),
-                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Amount display ──────────────────────────────────────────────
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+            decoration: BoxDecoration(
+              color: cardColor,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: borderColor),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  formatCents(_cents),
+                  style: GoogleFonts.poppins(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w800,
+                    color: isDark ? AppColors.goldLight : AppColors.primary,
+                    height: 1,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _selectedCurrency,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Colors.grey[600],
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                // Currency chips row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: _currencies.map((c) {
+                    final selected = c == _selectedCurrency;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() => _selectedCurrency = c);
+                        _notifyChange();
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? (isDark ? AppColors.goldLight : AppColors.primary)
+                              : borderColor,
+                          borderRadius: BorderRadius.circular(100),
                         ),
+                        child: Text(
+                          c,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: selected
+                                ? (isDark ? AppColors.darkBackground : Colors.white)
+                                : mutedColor,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // ── Number pad ──────────────────────────────────────────────────
+          NumberPadGrid(
+            cents: _cents,
+            onDigit: _addDigit,
+            onBackspace: _backspace,
+          ),
+          const SizedBox(height: 20),
+
+          // ── Description field ───────────────────────────────────────────
+          Text(
+            'Descripción (opcional)',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _descriptionController,
+            maxLines: 3,
+            style: GoogleFonts.workSans(fontSize: 14, color: textColor),
+            decoration: const InputDecoration(
+              hintText: 'Ej: Combustible gasolina extra',
+            ),
+            onChanged: (_) => _notifyChange(),
+          ),
+          const SizedBox(height: 20),
+
+          // ── Policy notice ───────────────────────────────────────────────
+          if (_cents > 0)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.ochreBackground,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.gold.withValues(alpha: 0.45),
+                  width: 1.5,
+                  style: BorderStyle.solid,
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline_rounded, size: 16, color: AppColors.ochre),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Verifica que el monto cumpla con la política de gastos de tu empresa antes de continuar.',
+                      style: GoogleFonts.workSans(
+                        fontSize: 12,
+                        color: isDark ? AppColors.darkOchre : AppColors.ochre,
+                        height: 1.4,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+          const SizedBox(height: 28),
 
-            // Currency Selector
-            Text(
-              'Moneda',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              segments: currencies
-                  .map((c) => ButtonSegment(
-                        value: c,
-                        label: Text(c),
-                      ))
-                  .toList(),
-              selected: {_selectedCurrency},
-              onSelectionChanged: (Set<String> newSelection) {
-                setState(() {
-                  _selectedCurrency = newSelection.first;
-                });
-                _notifyChange();
-              },
-            ),
-            const SizedBox(height: 24),
-
-            // Number Pad
-            NumberPadGrid(
-              cents: _cents,
-              onDigit: _addDigit,
-              onBackspace: _backspace,
-            ),
-            const SizedBox(height: 24),
-
-            // Description
-            Text(
-              'Descripción (opcional)',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _descriptionController,
-              maxLines: 2,
-              decoration: InputDecoration(
-                hintText: 'Ej: Combustible gasolina extra',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              onChanged: (_) => _notifyChange(),
-            ),
-            const SizedBox(height: 24),
-
-            // Next Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _cents == 0 ? null : widget.onNextPressed,
-                child: const Text('Siguiente'),
+          // ── CTA button ──────────────────────────────────────────────────
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton(
+              onPressed: _cents == 0 ? null : widget.onNextPressed,
+              child: Text(
+                'Continuar',
+                style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

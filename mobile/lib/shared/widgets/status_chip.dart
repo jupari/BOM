@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../core/theme/app_colors.dart';
 
 class StatusChip extends StatelessWidget {
   final String status;
@@ -7,52 +9,38 @@ class StatusChip extends StatelessWidget {
   const StatusChip({
     Key? key,
     required this.status,
-    this.padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
   }) : super(key: key);
 
-  Color _getBackgroundColor() {
+  Color _bgColor(bool isDark) {
     switch (status.toUpperCase()) {
       case 'APPROVED':
-        return const Color(0xFF16A34A).withValues(alpha: 0.2);
+        return (isDark ? AppColors.darkSuccess : AppColors.success).withValues(alpha: 0.15);
       case 'SUBMITTED':
-        return const Color(0xFF0EA5E9).withValues(alpha: 0.2);
+        return (isDark ? AppColors.darkInfo : AppColors.info).withValues(alpha: 0.15);
       case 'REJECTED':
-        return const Color(0xFFDC2626).withValues(alpha: 0.2);
+        return (isDark ? AppColors.darkError : AppColors.error).withValues(alpha: 0.12);
       case 'DRAFT':
       default:
-        return const Color(0xFF9CA3AF).withValues(alpha: 0.2);
+        return AppColors.draft.withValues(alpha: 0.18);
     }
   }
 
-  Color _getTextColor() {
+  Color _fgColor(bool isDark) {
     switch (status.toUpperCase()) {
       case 'APPROVED':
-        return const Color(0xFF16A34A);
+        return isDark ? AppColors.darkSuccess : AppColors.success;
       case 'SUBMITTED':
-        return const Color(0xFF0EA5E9);
+        return isDark ? AppColors.darkInfo : AppColors.info;
       case 'REJECTED':
-        return const Color(0xFFDC2626);
+        return isDark ? AppColors.darkError : AppColors.error;
       case 'DRAFT':
       default:
-        return const Color(0xFF6B7280);
+        return AppColors.draft;
     }
   }
 
-  IconData _getIcon() {
-    switch (status.toUpperCase()) {
-      case 'APPROVED':
-        return Icons.check_circle;
-      case 'SUBMITTED':
-        return Icons.pending;
-      case 'REJECTED':
-        return Icons.cancel;
-      case 'DRAFT':
-      default:
-        return Icons.description;
-    }
-  }
-
-  String _getLabel() {
+  String _label() {
     switch (status.toUpperCase()) {
       case 'APPROVED':
         return 'Aprobado';
@@ -68,30 +56,22 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fg = _fgColor(isDark);
+
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: _getBackgroundColor(),
-        borderRadius: BorderRadius.circular(12),
+        color: _bgColor(isDark),
+        borderRadius: BorderRadius.circular(100),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            _getIcon(),
-            size: 14,
-            color: _getTextColor(),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            _getLabel(),
-            style: TextStyle(
-              color: _getTextColor(),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+      child: Text(
+        _label(),
+        style: GoogleFonts.poppins(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: fg,
+        ),
       ),
     );
   }

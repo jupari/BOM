@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../auth_cubit.dart';
 import '../../../../core/router/module_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/kc_icon_mark.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -11,18 +14,33 @@ class SplashPage extends StatefulWidget {
   State<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> {
+class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateMixin {
+  late final AnimationController _fadeCtrl;
+  late final Animation<double> _fadeAnim;
+
   @override
   void initState() {
     super.initState();
-    // Check auth status after frame
+    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+    _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeIn);
+    _fadeCtrl.forward();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuthCubit>().checkAuthStatus();
     });
   }
 
   @override
+  void dispose() {
+    _fadeCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? AppColors.darkBackground : AppColors.primary;
+
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthSuccess) {
@@ -32,65 +50,59 @@ class _SplashPageState extends State<SplashPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Logo/App Icon
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha:0.2),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Icon(
-                  Icons.business_center,
-                  size: 48,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'BOM',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 4,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Business Operations Manager',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha:0.8),
-                  fontSize: 13,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 48),
-              // Loading Indicator
-              SizedBox(
-                width: 40,
-                height: 40,
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Colors.white.withValues(alpha:0.8),
+        backgroundColor: bgColor,
+        body: SafeArea(
+          child: FadeTransition(
+            opacity: _fadeAnim,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Spacer(flex: 3),
+
+                // Brand mark
+                const KcSplashMark(),
+
+                const SizedBox(height: 12),
+
+                // Tagline
+                Text(
+                  'Control total, en el campo',
+                  style: GoogleFonts.workSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: const Color(0xFFFAF6EE).withValues(alpha: 0.65),
+                    letterSpacing: 0.4,
                   ),
-                  strokeWidth: 3,
                 ),
-              ),
-              const SizedBox(height: 24),
-              // Loading Text
-              Text(
-                'Verificando sesión...',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha:0.8),
-                  fontSize: 14,
+
+                const Spacer(flex: 3),
+
+                // Gold progress bar
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 48),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      minHeight: 3,
+                      backgroundColor: Colors.white.withValues(alpha: 0.18),
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+
+                const SizedBox(height: 16),
+
+                Text(
+                  'Verificando sesión…',
+                  style: GoogleFonts.workSans(
+                    fontSize: 12,
+                    color: const Color(0xFFFAF6EE).withValues(alpha: 0.55),
+                  ),
+                ),
+
+                const SizedBox(height: 40),
+              ],
+            ),
           ),
         ),
       ),
