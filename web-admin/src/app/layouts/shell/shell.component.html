@@ -79,7 +79,7 @@
           <!-- Backdrop -->
           <div class="fixed inset-0 z-30" (click)="closeUserMenu()"></div>
           <!-- Dropdown -->
-          <div class="fixed top-14 right-5 z-31 bg-[var(--card-bg)] rounded-xl shadow-lg border border-[var(--card-border)] min-w-56 overflow-hidden">
+          <div class="fixed top-14 right-5 z-40 bg-[var(--card-bg)] rounded-xl shadow-lg border border-[var(--card-border)] min-w-56 overflow-hidden">
             <div class="px-4 py-3 bg-[var(--dropdown-header-bg)] border-b border-[var(--card-border)]">
               <p class="text-xs text-[var(--text-secondary)] mb-0.5">Sesión activa</p>
               <p class="text-sm font-semibold text-[var(--text-primary)]">{{ authService.currentUser()?.name }}</p>
